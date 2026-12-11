@@ -132,7 +132,7 @@
       '<div class="foto' + (cfg.panFoto ? " pan" : "") + '">' + slides +
         '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
         (stato ? '<span class="nastro">' + esc(stato) + "</span>" : "") +
-        (a.campi.CLASSE_ENERGETICA ? '<span class="classe c-' + esc(a.campi.CLASSE_ENERGETICA.charAt(0)) + '">' + esc(a.campi.CLASSE_ENERGETICA) + "</span>" : "") +
+        (a.campi.CLASSE_ENERGETICA ? '<span class="classe"><span class="ce-et">Classe<br>energetica</span><b>' + esc(a.campi.CLASSE_ENERGETICA) + "</b></span>" : "") +
         (prezzo && !orizz ? '<div class="prezzo">' + esc(prezzo) + "</div>" : "") +
       "</div>" +
       '<div class="corpo">' +
