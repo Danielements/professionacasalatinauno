@@ -270,10 +270,7 @@
     });
     var t = "";
     for (var i = 0; i < righe.length && t.length < maxCar; i++) t += (t ? " " : "") + righe[i];
-    if (t.length > maxCar) {
-      var tagliato = t.slice(0, maxCar), fine = tagliato.lastIndexOf(". ");
-      t = fine > maxCar * 0.4 ? tagliato.slice(0, fine + 1) : tagliato.replace(/\s+\S*$/, "") + "…";
-    }
+    if (t.length > maxCar) t = t.slice(0, maxCar).replace(/[\s,;:.\-–]+\S*$/, "").replace(/[\s,;:\-–]+$/, "") + "…"; // taglio netto a maxCar caratteri
     return t;
   }
 

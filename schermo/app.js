@@ -10,7 +10,7 @@
     maxPerPagina: 8, maxColonne: 2, bilanciaPagine: true,
     margine: 30, spaziatura: 22,
     altezzaHeader: 85, altezzaTimer: 64, altezzaFooter: 280,
-    proporzioneFoto: 0.45,  // altezza minima della foto; il resto lo decide il testo
+    proporzioneFoto: 0.30,  // altezza minima della foto; il resto lo decide il testo
     font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
     coloreSfondo: "#f1f1f2", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
     coloreScheda: "#ffffff", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
@@ -26,7 +26,7 @@
     contrattiVisibili: "VENDITA,AFFITTO",
     statiVisibili: "DISPONIBILE,IN TRATTATIVA,VENDUTO,AFFITTATO",
     secondiPagina: 15, mostraTimer: true,
-    secondiFoto: 3, fotoPerScheda: 5, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
+    secondiFoto: 3, fotoPerScheda: 5, fotoCasuali: true, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
     aggiornaMinuti: 10, paginaIniziale: 0
   };
 
@@ -104,17 +104,31 @@
     var car = C.caratteristiche(a.campi, cfg.caratteristiche, cfg.maxIcone);
     var prezzo = cfg.mostraPrezzo ? C.formatPrezzo(a) : "";
     var stato = cfg.mostraStato ? C.ETICHETTE_STATO[a.stato] || "" : "";
-    var foto = (a.foto || []).slice(0, Math.max(1, cfg.fotoPerScheda)).map(urlFoto);
+    var foto = (a._foto || a.foto || []).map(urlFoto);
     var slides = foto.map(function (u, k) { return '<i class="slide' + (k === 0 ? " on" : "") + (foto.length === 1 ? " sola" : "") + '" style="background-image:url(\'' + encodeURI(u) + '\')"></i>'; }).join("");
-    var righeD = !cfg.mostraDescrizione ? 0 : cfg.righeDescrizione > 0 ? cfg.righeDescrizione :
-      orizz ? (h >= 300 ? 3 : 2) : (h >= 1000 ? 5 : h >= 700 ? 4 : h >= 520 ? 3 : h >= 440 ? 2 : 0);
-    var descr = righeD && a.descrizione ? C.estratto(a.descrizione, cfg.maxDescrizione) : "";
     // titolo in grassetto: zona e via
     var zona = a.campi.ZONA && (a.indirizzo || "").toLowerCase().indexOf(String(a.campi.ZONA).toLowerCase()) < 0 ? a.campi.ZONA : "";
     var luogo = [zona, a.indirizzo || a.campi.COMUNE].filter(Boolean).join(" - ") || a.titolo || "Immobile";
     var tipologia = a.campi.TIPOLOGIA || "Immobile";
     var mq = parseFloat(a.campi.MQ) > 0 ? a.campi.MQ + " m²" : "";
     var colonneIcone = w >= 440 ? 3 : 2, compatta = h < 520;
+    // descrizione: taglio netto a cfg.maxDescrizione caratteri
+    var descr = cfg.mostraDescrizione && a.descrizione && (orizz || h >= 440) ? C.estratto(a.descrizione, cfg.maxDescrizione) : "";
+    // dimensiona il testo (u) perché indirizzo, tipologia, descrizione e icone stiano tutti nella scheda
+    var righeIcone = Math.ceil(car.length / colonneIcone);
+    function serve(u, conDescr) {
+      var largo = (orizz ? w * 0.48 : w) - 36 * u;
+      var rTitolo = Math.min(2, Math.ceil(luogo.length * 22 * u * 0.56 / largo));
+      var rDescr = conDescr ? Math.ceil(descr.length * 15 * u * 0.5 / largo) : 0;
+      var icone = righeIcone ? righeIcone * (compatta ? 24 : 30) * u + (righeIcone - 1) * 8 * u + 14 * u : 0;
+      var voci = 2 + (rDescr ? 1 : 0) + (icone ? 1 : 0);
+      return 34 * u + (voci - 1) * 8 * u + rTitolo * 22 * u * 1.2 + 26 * u + rDescr * 15 * u * 1.45 + icone + (prezzo && orizz ? 40 * u : 0);
+    }
+    var spazio = orizz ? h : h * (1 - cfg.proporzioneFoto);
+    while (u > 0.75 && serve(u, !!descr) > spazio) u -= 0.05;
+    if (descr && serve(u, true) > spazio) descr = ""; // proprio non entra: meglio le icone della descrizione
+    var largoD = (orizz ? w * 0.48 : w) - 36 * u;
+    var righeD = cfg.righeDescrizione > 0 ? cfg.righeDescrizione : Math.ceil(descr.length * 15 * u * 0.5 / largoD) + 1;
     return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 90 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
       '<div class="foto' + (cfg.panFoto ? " pan" : "") + '">' + slides +
         '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
@@ -217,7 +231,13 @@
   function usaDati(d) {
     tutti = filtra((d && d.annunci) || []);
     listaPagine = C.pagine(tutti, Math.max(1, cfg.maxPerPagina), cfg.bilanciaPagine);
-    tutti.forEach(function (a) { (a.foto || []).slice(0, cfg.fotoPerScheda).forEach(function (u) { (new Image()).src = urlFoto(u); }); });
+    // foto: la prima (di solito il palazzo) sempre per prima, le altre pescate a caso
+    tutti.forEach(function (a) {
+      var f = (a.foto || []).slice(), resto = f.slice(1);
+      for (var j = resto.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = resto[j]; resto[j] = resto[r]; resto[r] = t; }
+      a._foto = f.slice(0, 1).concat(cfg.fotoCasuali ? resto : f.slice(1)).slice(0, Math.max(1, cfg.fotoPerScheda));
+      a._foto.forEach(function (u) { (new Image()).src = urlFoto(u); });
+    });
     if (pagina >= listaPagine.length) pagina = 0;
     mostraPagina(pagina);
     avviaRotazione();
