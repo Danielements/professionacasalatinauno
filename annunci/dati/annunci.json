@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-11T18:55:25.209Z",
+  "generato": "2026-12-11T19:00:01.338Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-via-gelasio-caetani-10",
@@ -38,44 +38,6 @@
         "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10/8.jpg"
       ],
       "origine": "VENDITA/DA VENDERE/Latina - Via Gelasio Caetani, 10",
-      "fileTesto": "Descrizione Latina - Via Gelasio Caetani, 10.txt"
-    },
-    {
-      "id": "vendita-da-vendere-latina-via-gelasio-caetani-10-bis",
-      "contratto": "VENDITA",
-      "stato": "IN TRATTATIVA",
-      "indirizzo": "Latina - Via Gelasio Caetani, 10",
-      "titolo": "Trilocale",
-      "descrizione": "In zona centrale, a pochi passi da Piazza del Popolo, proponiamo in vendita un luminoso trilocale al terzo piano di un palazzo signorile. L'appartamento è composto da ingresso, soggiorno con angolo cottura, due camere da letto e bagno finestrato. Completano la proprietà un terrazzo abitabile e una cantina.",
-      "campi": {
-        "TIPOLOGIA": "Appartamento",
-        "STANZE": "3",
-        "CAMERE": "2",
-        "BAGNI": "1",
-        "PIANO": "2",
-        "CANTINA": "NO",
-        "TERRAZZO": "SI",
-        "STATO": "In trattativa",
-        "PREZZO": "189000",
-        "MQ": "115",
-        "ASCENSORE": "NO",
-        "BALCONE": "2",
-        "POSTI_AUTO": "1",
-        "BOX": "NO",
-        "CLASSE_ENERGETICA": "D",
-        "ZONA": "Centro"
-      },
-      "foto": [
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/1.jpg",
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/2.jpg",
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/3.jpg",
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/4.jpg",
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/5.jpg",
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/6.jpg",
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/7.jpg",
-        "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10-bis/8.jpg"
-      ],
-      "origine": "VENDITA/DA VENDERE/Latina - Via Gelasio Caetani, 10_bis",
       "fileTesto": "Descrizione Latina - Via Gelasio Caetani, 10.txt"
     },
     {
