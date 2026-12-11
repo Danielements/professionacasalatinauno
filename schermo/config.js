@@ -5,7 +5,7 @@ window.PC_CONFIG = {
   "telefono": "",
   "email": "",
   "secondiPagina": 15,
-  "secondiFoto": 3
+  "secondiFoto": 5
 };
 
 /* versione online: dati e foto da /annunci/ */

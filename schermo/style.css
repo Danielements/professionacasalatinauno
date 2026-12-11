@@ -28,9 +28,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
   top: calc((var(--hh) + var(--m)) * 1px);
   bottom: calc((var(--fh) + var(--tm) + var(--m)) * 1px);
   display: grid; gap: calc(var(--gap) * 1px);
-  transition: opacity .6s ease;
+  transition: opacity 1s ease-in-out, transform 1s ease-in-out;
 }
-#griglia.uscita { opacity: 0; }
+#griglia.uscita { opacity: 0; transform: translateX(-40px); }
 .msg { grid-column: 1/-1; align-self: center; text-align: center; font-size: 34px; color: var(--secondario); }
 .msg small { font-size: 18px; }
 
@@ -39,18 +39,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
   background: var(--scheda); border-radius: calc(var(--r) * 1px);
   box-shadow: 0 6px 22px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.08);
   display: flex; flex-direction: column;
-  animation: entra .6s both cubic-bezier(.2,.7,.2,1);
+  animation: entra 1.4s both cubic-bezier(.25,.8,.25,1);
 }
-@keyframes entra { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes entra { from { transform: translateX(46px); } to { transform: none; } }
 .scheda .foto { position: relative; overflow: hidden; flex: 1 1 0; min-height: calc(var(--pf) * 100%); background: #d9d9db center/cover no-repeat; }
 .scheda .foto::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0,0,0,.55), transparent 45%); }
 /* slider foto: ogni foto riempie il riquadro, scorre lungo l'asse X (o Y se verticale) e poi sfuma nella successiva */
-.slide { position: absolute; inset: 0; background: #d9d9db center/cover no-repeat; opacity: 0; transition: opacity .8s ease; }
+.slide { position: absolute; inset: 0; background: #d9d9db center/cover no-repeat; opacity: 0; transition: opacity 1.6s ease-in-out; }
 .slide.on { opacity: 1; z-index: 0; }
 .slide.out { opacity: 0; }
-.pan .slide.on, .pan .slide.out { animation: pan var(--sfd, 3.8s) linear forwards; }
+.pan .slide.on, .pan .slide.out { animation: pan var(--sfd, 6.6s) ease-in-out forwards; }
 .pan .slide.sola { animation: pan var(--sfs, 7.5s) ease-in-out infinite alternate; }
-@keyframes pan { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes pan { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .scheda.orizz { flex-direction: row; }
 .scheda.orizz .foto { flex: 0 0 52%; }
 .scheda.orizz .foto::after { display: none; }
@@ -104,21 +104,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 .mq { font-weight: 700; font-size: calc(var(--u) * 16px); color: var(--secondario); white-space: nowrap; }
 .descr { flex: 0 1 auto; min-height: 0; font-size: calc(var(--u) * 15px); line-height: 1.45; color: #555; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .corpo > :not(.descr) { flex: none; }
-.icone {
-  display: grid; gap: calc(var(--u) * 8px) calc(var(--u) * 10px);
-  margin-top: calc(var(--u) * 2px); border-top: 1px solid #ececec; padding-top: calc(var(--u) * 10px);
+.icone { /* tutte su una riga, piccole */
+  --ki: 1; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+  gap: calc(var(--u) * var(--ki) * 10px); overflow: hidden;
+  margin-top: calc(var(--u) * 2px); border-top: 1px solid #ececec; padding-top: calc(var(--u) * 9px);
 }
-.icona { display: flex; align-items: center; gap: calc(var(--u) * 7px); min-width: 0; font-size: calc(var(--u) * 15px); font-weight: 600; }
+.icona { flex: 0 1 auto; display: flex; align-items: center; gap: calc(var(--u) * var(--ki) * 4px); min-width: 0; font-size: calc(var(--u) * var(--ki) * 12.5px); font-weight: 600; white-space: nowrap; }
 .icona i {
-  flex: none; width: calc(var(--u) * 30px); height: calc(var(--u) * 30px); border-radius: calc(var(--u) * 7px);
+  flex: none; width: calc(var(--u) * var(--ki) * 22px); height: calc(var(--u) * var(--ki) * 22px); border-radius: calc(var(--u) * 5px);
   background: #fdeaea; color: var(--primario); display: grid; place-items: center;
 }
-.icona svg { width: calc(var(--u) * 19px); height: calc(var(--u) * 19px); }
-.icona > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.icone.compatta { gap: calc(var(--u) * 6px) calc(var(--u) * 6px); padding-top: calc(var(--u) * 8px); }
-.compatta .icona { gap: calc(var(--u) * 5px); font-size: calc(var(--u) * 14px); }
-.compatta .icona i { width: calc(var(--u) * 24px); height: calc(var(--u) * 24px); border-radius: calc(var(--u) * 5px); }
-.compatta .icona svg { width: calc(var(--u) * 16px); height: calc(var(--u) * 16px); }
+.icona svg { width: calc(var(--u) * var(--ki) * 14px); height: calc(var(--u) * var(--ki) * 14px); }
+.icona > span { white-space: nowrap; }
 .icona.no i { background: #eeeeef; color: #9a9a9d; }
 .icona.no { color: #8a8a8d; }
 
@@ -139,7 +136,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 /* ---------- footer bianco: logo, invito, QR ---------- */
 #footer {
   position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--fh) * 1px);
-  background: #fff; border-top: 8px solid var(--primario);
+  background: var(--scheda); border-top: 8px solid var(--primario);
   display: flex; align-items: center; gap: 30px; padding: 0 calc(var(--m) * 1px + 10px);
 }
 #footer .skyline { position: absolute; z-index: 0; left: 0; bottom: 0; height: 100%; width: auto; pointer-events: none; }

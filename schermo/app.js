@@ -10,10 +10,10 @@
     maxPerPagina: 8, maxColonne: 2, bilanciaPagine: true,
     margine: 30, spaziatura: 22,
     altezzaHeader: 85, altezzaTimer: 64, altezzaFooter: 280,
-    proporzioneFoto: 0.30,  // altezza minima della foto; il resto lo decide il testo
+    proporzioneFoto: 0.45,  // altezza minima della foto; il resto lo decide il testo
     font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
-    coloreSfondo: "#f1f1f2", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
-    coloreScheda: "#ffffff", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
+    coloreSfondo: "#f3efe8", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
+    coloreScheda: "#fffcf7", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
     raggio: 16,
     titolo: "I nostri immobili", sottotitolo: "ProfessioneCasa Latina",
     testoFooter: "Inquadra il QR code e scopri tutti gli annunci",
@@ -26,7 +26,7 @@
     contrattiVisibili: "VENDITA,AFFITTO",
     statiVisibili: "DISPONIBILE,IN TRATTATIVA,VENDUTO,AFFITTATO",
     secondiPagina: 15, mostraTimer: true,
-    secondiFoto: 3, fotoPerScheda: 5, fotoCasuali: true, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
+    secondiFoto: 5, fotoPerScheda: 5, fotoCasuali: true, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
     aggiornaMinuti: 10, paginaIniziale: 0
   };
 
@@ -111,16 +111,15 @@
     var luogo = [zona, a.indirizzo || a.campi.COMUNE].filter(Boolean).join(" - ") || a.titolo || "Immobile";
     var tipologia = a.campi.TIPOLOGIA || "Immobile";
     var mq = parseFloat(a.campi.MQ) > 0 ? a.campi.MQ + " m²" : "";
-    var colonneIcone = w >= 440 ? 3 : 2, compatta = h < 520;
+    var compatta = h < 520;
     // descrizione: taglio netto a cfg.maxDescrizione caratteri
     var descr = cfg.mostraDescrizione && a.descrizione && (orizz || h >= 440) ? C.estratto(a.descrizione, cfg.maxDescrizione) : "";
     // dimensiona il testo (u) perché indirizzo, tipologia, descrizione e icone stiano tutti nella scheda
-    var righeIcone = Math.ceil(car.length / colonneIcone);
     function serve(u, conDescr) {
       var largo = (orizz ? w * 0.48 : w) - 36 * u;
       var rTitolo = Math.min(2, Math.ceil(luogo.length * 22 * u * 0.56 / largo));
       var rDescr = conDescr ? Math.ceil(descr.length * 15 * u * 0.5 / largo) : 0;
-      var icone = righeIcone ? righeIcone * (compatta ? 24 : 30) * u + (righeIcone - 1) * 8 * u + 14 * u : 0;
+      var icone = car.length ? 22 * u + 10 * u : 0; // icone tutte su una riga
       var voci = 2 + (rDescr ? 1 : 0) + (icone ? 1 : 0);
       return 34 * u + (voci - 1) * 8 * u + rTitolo * 22 * u * 1.2 + 26 * u + rDescr * 15 * u * 1.45 + icone + (prezzo && orizz ? 40 * u : 0);
     }
@@ -129,7 +128,7 @@
     if (descr && serve(u, true) > spazio) descr = ""; // proprio non entra: meglio le icone della descrizione
     var largoD = (orizz ? w * 0.48 : w) - 36 * u;
     var righeD = cfg.righeDescrizione > 0 ? cfg.righeDescrizione : Math.ceil(descr.length * 15 * u * 0.5 / largoD) + 1;
-    return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 90 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
+    return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 120 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
       '<div class="foto' + (cfg.panFoto ? " pan" : "") + '">' + slides +
         '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
         (stato ? '<span class="nastro">' + esc(stato) + "</span>" : "") +
@@ -141,7 +140,7 @@
         '<div class="indirizzo">' + esc(luogo) + "</div>" +
         '<div class="tipo"><span class="tipologia">' + esc(tipologia) + "</span>" + (mq ? '<span class="mq">' + esc(mq) + "</span>" : "") + "</div>" +
         (descr ? '<div class="descr" style="-webkit-line-clamp:' + righeD + '">' + esc(descr) + "</div>" : "") +
-        (car.length ? '<div class="icone' + (compatta ? " compatta" : "") + '" style="grid-template-columns:repeat(' + colonneIcone + ',minmax(0,1fr))">' + car.map(function (x) { return '<span class="icona' + (x.no ? " no" : "") + '"><i>' + x.icona + "</i><span>" + esc(x.testo) + "</span></span>"; }).join("") + "</div>" : "") +
+        (car.length ? '<div class="icone' + (compatta ? " compatta" : "") + '">' + car.map(function (x) { return '<span class="icona' + (x.no ? " no" : "") + '"><i>' + x.icona + "</i><span>" + esc(x.testo) + "</span></span>"; }).join("") + "</div>" : "") +
       "</div></article>";
   }
 
@@ -160,9 +159,18 @@
       var larga = gr.ultimaLarga && i === items.length - 1;
       return scheda(a, i, larga ? area.w : cw, ch, larga);
     }).join("");
+    stringiIcone(g);
     aggiornaConta();
     avviaTimer();
     avviaSlider();
+  }
+
+  /* icone su una sola riga: se non ci stanno, rimpicciolisce testo e icone finché entrano */
+  function stringiIcone(g) {
+    Array.prototype.forEach.call(g.querySelectorAll(".icone"), function (r) {
+      var k = 1;
+      while (r.scrollWidth > r.clientWidth + 1 && k > 0.62) { k -= 0.04; r.style.setProperty("--ki", k.toFixed(2)); }
+    });
   }
 
   function aggiornaConta() {
@@ -195,7 +203,7 @@
     tSlider.forEach(function (t) { clearTimeout(t); clearInterval(t); });
     tSlider = [];
     // durate già calcolate (niente calc() sui tempi: alcuni browser dei player non lo supportano)
-    stage.style.setProperty("--sfd", (cfg.secondiFoto + 0.8) + "s");
+    stage.style.setProperty("--sfd", (cfg.secondiFoto + 1.6) + "s");
     stage.style.setProperty("--sfs", (cfg.secondiFoto * 2.5) + "s");
     Array.prototype.forEach.call(document.querySelectorAll("#griglia .foto"), function (box, i) {
       var sl = box.querySelectorAll(".slide");
@@ -219,7 +227,7 @@
     tPagina = setInterval(function () {
       var g = document.getElementById("griglia");
       g.classList.add("uscita");
-      setTimeout(function () { pagina = (pagina + 1) % listaPagine.length; mostraPagina(pagina); g.classList.remove("uscita"); }, 600);
+      setTimeout(function () { pagina = (pagina + 1) % listaPagine.length; mostraPagina(pagina); g.classList.remove("uscita"); }, 1000);
     }, cfg.secondiPagina * 1000);
   }
 
