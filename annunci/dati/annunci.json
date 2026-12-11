@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-11T15:06:00.429Z",
+  "generato": "2026-12-11T17:16:59.435Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-via-gelasio-caetani-10",
@@ -30,6 +30,34 @@
       ],
       "origine": "VENDITA/DA VENDERE/Latina - Via Gelasio Caetani, 10",
       "fileTesto": "Descrizione Latina - Via Gelasio Caetani, 10.txt"
+    },
+    {
+      "id": "vendita-da-vendere-latina-via-virgilio-31",
+      "contratto": "VENDITA",
+      "stato": "DISPONIBILE",
+      "indirizzo": "Latina - Via Virgilio, 31",
+      "titolo": "",
+      "descrizione": "TIPOLOGIA: APPARTAMENTOZONA: SEMICENTRALECLASSE ENERGETICA GEURO 109.000,00TRE CAMERE + CANTINADOVE SIAMOIn zona semicentrale, a poca distanza dal Tribunale della cittˆ.A CHI CI RIVOLGIAMOLa soluzione proposta  ideale per un nucleo familiare di max 4 persone che hanno necessitˆ di rimanere vicino al centro della cittˆ sfruttando i prezzi pi competitivi di una zona storicamente pi \"popolare\".CARATTERISTICHEL'appartamento, di circa 85 mq, si trova al quarto piano di una palazzina servita da ascensore. Attualmente  cos“ suddiviso: salotto, cucina abitabile, tre camere da letto di cui una matrimoniale e due bagni. La pianta permette una gestione funzionale degli spazi e ogni eventuale modifica senza interventi strutturali complessi.La proprietˆ  completata da una comoda cantina al piano seminterrato.SERVIZI IN ZONALa zona offre i principali servizi, scuole, universitˆ ed esercizi commerciali, tutti raggiungibili comodamente a piedi.TEMPI DI CONSEGNAL'immobile proposto  libero da subito, pronto per essere abitato o messo a reddito.DISPONIBILITA' PER APPUNTAMENTIPer ulteriori informazioni o per prenotare una visita, contattate la nostra agenzia.",
+      "campi": {
+        "PREZZO": "109000",
+        "MQ": "85",
+        "CAMERE": "3",
+        "BAGNI": "2",
+        "PIANO": "4",
+        "ASCENSORE": "SI"
+      },
+      "foto": [
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/1.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/2.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/3.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/4.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/5.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/6.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/7.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-virgilio-31/8.jpg"
+      ],
+      "origine": "VENDITA/DA VENDERE/Latina - Via Virgilio, 31",
+      "fileTesto": "Descrizione Latina - Via Virgilio, 31.txt"
     }
   ]
 }
