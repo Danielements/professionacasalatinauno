@@ -9,7 +9,7 @@
     larghezza: 1080, altezza: 1920,
     maxPerPagina: 8, maxColonne: 2, bilanciaPagine: true,
     margine: 30, spaziatura: 22,
-    altezzaHeader: 170, altezzaTimer: 64, altezzaFooter: 280,
+    altezzaHeader: 85, altezzaTimer: 64, altezzaFooter: 280,
     proporzioneFoto: 0.45,  // altezza minima della foto; il resto lo decide il testo
     font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
     coloreSfondo: "#f1f1f2", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
@@ -17,10 +17,12 @@
     raggio: 16,
     titolo: "I nostri immobili", sottotitolo: "ProfessioneCasa Latina",
     testoFooter: "Inquadra il QR code e scopri tutti gli annunci",
-    qrUrl: "https://www.example.com/annunci", qrImmagine: "",
+    qrUrl: "https://www.professionecasa.it/agenzia/latina-1?contratto=vendita&uso=abitativo&tipologia=casa&pagina=2#page", qrImmagine: "",
     logo: "logo.png",
-    caratteristiche: C.ORDINE_PREDEFINITO, maxIcone: 5,
+    skyline: "skyline.svg", opacitaSkyline: 0.14, // sagoma di Latina in trasparenza nella fascia bianca in basso
+    caratteristiche: C.ORDINE_PREDEFINITO, maxIcone: 6, maxDescrizione: 250,
     mostraPrezzo: true, mostraStato: true,
+    mostraDescrizione: true, righeDescrizione: 0, // 0 = automatico in base allo spazio della scheda
     contrattiVisibili: "VENDITA,AFFITTO",
     statiVisibili: "DISPONIBILE,IN TRATTATIVA,VENDUTO,AFFITTATO",
     secondiPagina: 15, mostraTimer: true,
@@ -79,14 +81,14 @@
   function cornice() {
     var h = document.getElementById("header");
     h.style.display = cfg.altezzaHeader > 0 ? "" : "none";
-    h.innerHTML = '<div class="h-testi"><h1>' + esc(cfg.titolo) + "</h1>" + (cfg.sottotitolo ? "<p>" + esc(cfg.sottotitolo) + "</p>" : "") + "</div>" +
-      '<div class="h-conta" id="conta"></div>';
+    h.innerHTML = '<div class="h-conta" id="conta"></div>'; // solo striscia rossa, senza titoli
     var f = document.getElementById("footer");
     f.style.display = cfg.altezzaFooter > 0 ? "" : "none";
     var qr = "";
     if (cfg.qrImmagine) qr = '<img src="' + esc(cfg.qrImmagine) + '" alt="QR">';
     else if (cfg.qrUrl && window.qrcode) { var q = qrcode(0, "M"); q.addData(cfg.qrUrl); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
-    f.innerHTML = (cfg.logo ? '<img class="logo" src="' + esc(cfg.logo) + '" alt="ProfessioneCasa">' : "") +
+    f.innerHTML = (cfg.skyline ? '<img class="skyline" src="' + esc(cfg.skyline) + '" alt="" style="opacity:' + cfg.opacitaSkyline + '">' : "") +
+      (cfg.logo ? '<img class="logo" src="' + esc(cfg.logo) + '" alt="ProfessioneCasa">' : "") +
       '<div class="cta">' + esc(cfg.testoFooter) + '<span class="freccia">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>' +
       (qr ? '<div class="qr">' + qr + "</div>" : "");
@@ -104,8 +106,15 @@
     var stato = cfg.mostraStato ? C.ETICHETTE_STATO[a.stato] || "" : "";
     var foto = (a.foto || []).slice(0, Math.max(1, cfg.fotoPerScheda)).map(urlFoto);
     var slides = foto.map(function (u, k) { return '<i class="slide' + (k === 0 ? " on" : "") + (foto.length === 1 ? " sola" : "") + '" style="background-image:url(\'' + encodeURI(u) + '\')"></i>'; }).join("");
-    var titolo = a.titolo || [a.campi.TIPOLOGIA, a.contratto === "AFFITTO" ? "in affitto" : "in vendita"].filter(Boolean).join(" ") || "Immobile";
-    var luogo = a.indirizzo || [a.campi.COMUNE, a.campi.ZONA].filter(Boolean).join(" · ");
+    var righeD = !cfg.mostraDescrizione ? 0 : cfg.righeDescrizione > 0 ? cfg.righeDescrizione :
+      orizz ? (h >= 300 ? 3 : 2) : (h >= 1000 ? 5 : h >= 700 ? 4 : h >= 520 ? 3 : h >= 440 ? 2 : 0);
+    var descr = righeD && a.descrizione ? C.estratto(a.descrizione, cfg.maxDescrizione) : "";
+    // titolo in grassetto: zona e via
+    var zona = a.campi.ZONA && (a.indirizzo || "").toLowerCase().indexOf(String(a.campi.ZONA).toLowerCase()) < 0 ? a.campi.ZONA : "";
+    var luogo = [zona, a.indirizzo || a.campi.COMUNE].filter(Boolean).join(" - ") || a.titolo || "Immobile";
+    var tipologia = a.campi.TIPOLOGIA || "Immobile";
+    var mq = parseFloat(a.campi.MQ) > 0 ? a.campi.MQ + " m²" : "";
+    var colonneIcone = w >= 440 ? 3 : 2, compatta = h < 520;
     return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 90 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
       '<div class="foto' + (cfg.panFoto ? " pan" : "") + '">' + slides +
         '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
@@ -115,9 +124,10 @@
       "</div>" +
       '<div class="corpo">' +
         (prezzo && orizz ? '<div class="prezzo-o">' + esc(prezzo) + "</div>" : "") +
-        '<div class="titolo">' + esc(titolo) + "</div>" +
-        (luogo ? '<div class="luogo">' + C.ICONE.PIN + "<span>" + esc(luogo) + "</span></div>" : "") +
-        '<div class="icone">' + car.map(function (x) { return '<span class="icona">' + x.icona + esc(x.testo) + "</span>"; }).join("") + "</div>" +
+        '<div class="indirizzo">' + esc(luogo) + "</div>" +
+        '<div class="tipo"><span class="tipologia">' + esc(tipologia) + "</span>" + (mq ? '<span class="mq">' + esc(mq) + "</span>" : "") + "</div>" +
+        (descr ? '<div class="descr" style="-webkit-line-clamp:' + righeD + '">' + esc(descr) + "</div>" : "") +
+        (car.length ? '<div class="icone' + (compatta ? " compatta" : "") + '" style="grid-template-columns:repeat(' + colonneIcone + ',minmax(0,1fr))">' + car.map(function (x) { return '<span class="icona' + (x.no ? " no" : "") + '"><i>' + x.icona + "</i><span>" + esc(x.testo) + "</span></span>"; }).join("") + "</div>" : "") +
       "</div></article>";
   }
 

@@ -151,12 +151,38 @@
   /* ================================================================ *
    *  ESTRAZIONE TESTO DA FORMATI
    * ================================================================ */
+  // Mac Roman (file .txt salvati da vecchie app Mac / TextEdit "Occidentale (Mac)")
+  var MAC_ROMAN = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»…\u00A0ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔ\uF8FFÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ";
+  function decodificaMacRoman(bytes) {
+    var out = "";
+    for (var i = 0; i < bytes.length; i++) out += bytes[i] < 128 ? String.fromCharCode(bytes[i]) : MAC_ROMAN.charAt(bytes[i] - 128);
+    return out;
+  }
+  function decodificaWin1252(bytes) {
+    if (typeof TextDecoder !== "undefined") return new TextDecoder("windows-1252").decode(bytes);
+    return Buffer.from(bytes).toString("latin1");
+  }
+  function sembraMacRoman(bytes) {
+    // lettere accentate italiane, € e trattini: posizioni diverse nelle due codifiche
+    var mac = { 0x88: 1, 0x8E: 1, 0x8F: 1, 0x90: 1, 0x98: 1, 0x9D: 1, 0xCB: 1, 0xD0: 1, 0xD1: 1, 0xD2: 1, 0xD4: 1, 0xD5: 1, 0xDB: 1 };
+    var win = { 0xE0: 1, 0xE8: 1, 0xE9: 1, 0xEC: 1, 0xF2: 1, 0xF9: 1, 0xC0: 1, 0xC8: 1, 0x80: 1, 0x92: 1, 0x96: 1, 0x97: 1 };
+    var pm = 0, pw = 0, cr = 0, lf = 0;
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i];
+      if (mac[b]) pm++; if (win[b]) pw++;
+      if (b === 13) cr++; else if (b === 10) lf++;
+    }
+    if (cr && !lf) pm += 3; // a capo solo con CR: tipico dei file Mac
+    return pm > pw;
+  }
   function decodificaTesto(bytes) {
     if (typeof TextDecoder !== "undefined") {
-      try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-      catch (e) { return new TextDecoder("windows-1252").decode(bytes); }
+      try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { /* non UTF-8 */ }
+    } else {
+      var u = Buffer.from(bytes).toString("utf8");
+      if (u.indexOf("\uFFFD") < 0) return u;
     }
-    return Buffer.from(bytes).toString("utf8");
+    return sembraMacRoman(bytes) ? decodificaMacRoman(bytes) : decodificaWin1252(bytes);
   }
 
   /** word/document.xml -> testo semplice (paragrafi su righe separate) */
@@ -208,10 +234,18 @@
     METRI_QUADRI: "MQ", SUPERFICIE: "MQ", M2: "MQ", LOCALI: "STANZE", VANI: "STANZE",
     BAGNO: "BAGNI", CAMERA: "CAMERE", CAMERE_DA_LETTO: "CAMERE",
     POSTO_AUTO: "POSTI_AUTO", POSTI_MACCHINA: "POSTI_AUTO", POSTO_MACCHINA: "POSTI_AUTO", PARCHEGGIO: "POSTI_AUTO",
-    GARAGE: "BOX", BOX_AUTO: "BOX", CLASSE: "CLASSE_ENERGETICA", APE: "CLASSE_ENERGETICA",
+    GARAGE: "BOX", BOX_AUTO: "BOX", BALCONI: "BALCONE", TERRAZZI: "TERRAZZO", CANTINE: "CANTINA", TIPO: "TIPOLOGIA", CLASSE: "CLASSE_ENERGETICA", APE: "CLASSE_ENERGETICA",
     CITTA: "COMUNE", QUARTIERE: "ZONA", RIFERIMENTO: "RIF", INDIRIZZO: "INDIRIZZO"
   };
   var NUMERI = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, doppio: 2, doppi: 2, tripli: 3 };
+  var TIPI = [
+    [/\bporzione\s+di\s+(?:villa|bifamiliare)/, "Porzione di villa"], [/\bvilla\s+a\s+schiera|\bvillett[ae]\s+a\s+schiera/, "Villa a schiera"],
+    [/\bvillin[oi]\b/, "Villino"], [/\bvilla\b|\bville\b/, "Villa"], [/\battico\b/, "Attico"], [/\bmansarda\b/, "Mansarda"],
+    [/\bloft\b/, "Loft"], [/\bcasale\b/, "Casale"], [/\brustico\b/, "Rustico"], [/\bcasa\s+semi\s*indipendente/, "Casa semindipendente"],
+    [/\bcasa\s+indipendente/, "Casa indipendente"], [/\bappartament[oi]\b/, "Appartamento"], [/\bufficio\b/, "Ufficio"],
+    [/\bnegozio\b/, "Negozio"], [/\blocale\s+commerciale/, "Locale commerciale"], [/\bcapannone\b/, "Capannone"],
+    [/\blaboratorio\b/, "Laboratorio"], [/\bmagazzino\b/, "Magazzino"], [/\bterreno\b/, "Terreno"]
+  ];
   var TIPOLOGIE = { monolocale: 1, bilocale: 2, trilocale: 3, quadrilocale: 4, pentalocale: 5, plurilocale: 6 };
   var NUM = "(\\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto)";
   function num(s) { s = String(s).toLowerCase(); return NUMERI[s] || parseInt(s, 10) || 0; }
@@ -221,8 +255,30 @@
     return ALIAS[k] || k;
   }
 
+  var RE_INDIRIZZO = /^(via|viale|v\.le|piazza|p\.zza|piazzale|corso|c\.so|largo|vicolo|strada|str\.|località|loc\.|contrada|borgo|lungomare)\b/i;
+  var RE_ETICHETTA = /^(prezzo|bagn[io]|locali|vani|camere|balconi|mq|superficie|piano|classe|rif)\b[^.]{0,30}\d/i;
+
+  /* Estratto breve della descrizione per lo schermo: salta i titoletti in maiuscolo
+     ("CARATTERISTICHE") e le righe tipo "Bagni 1", prende le prime frasi. */
+  function estratto(descr, maxCar) {
+    maxCar = maxCar || 260;
+    var righe = String(descr || "").split(/\n+/).map(function (r) { return r.trim(); }).filter(function (r) {
+      if (!r) return false;
+      if (r.length <= 40 && r === r.toUpperCase() && /[A-ZÀ-Ý]{3}/.test(r)) return false;
+      if (RE_ETICHETTA.test(r) && r.length <= 40) return false;
+      return true;
+    });
+    var t = "";
+    for (var i = 0; i < righe.length && t.length < maxCar; i++) t += (t ? " " : "") + righe[i];
+    if (t.length > maxCar) {
+      var tagliato = t.slice(0, maxCar), fine = tagliato.lastIndexOf(". ");
+      t = fine > maxCar * 0.4 ? tagliato.slice(0, fine + 1) : tagliato.replace(/\s+\S*$/, "") + "…";
+    }
+    return t;
+  }
+
   function estraiCampi(testo) {
-    var t = String(testo || "").replace(/\r/g, "");
+    var t = String(testo || "").replace(/\r\n?/g, "\n").replace(/\u2028|\u2029/g, "\n");
     var tag = {}, m;
     RE_TAG.lastIndex = 0;
     while ((m = RE_TAG.exec(t))) tag[chiaveTag(m[1])] = m[2].trim();
@@ -238,6 +294,11 @@
     // superficie
     m = l.match(/(\d{2,4}(?:[.,]\d+)?)\s*(?:mq|m2|m²|metri\s*quadr)/) || l.match(/(?:mq|superficie|metratura)\s*[:.]?\s*(?:di\s*)?(\d{2,4})/);
     if (m) set("MQ", Math.round(parseFloat(m[1].replace(",", "."))));
+    // forma "Etichetta N" (es. "Bagni 1", "Locali 3", "Camere: 2") ha la precedenza
+    var ETI = { STANZE: "locali|vani", CAMERE: "camere(?:\\s+da\\s+letto)?", BAGNI: "bagni|servizi\\s+igienici", POSTI_AUTO: "posti\\s+auto", BOX: "box|garage", BALCONI: "balconi" };
+    for (var ek in ETI) { m = l.match(new RegExp("(?:^|\\n)\\s*(?:n\\.?\\s*)?(?:" + ETI[ek] + ")\\s*[:.=]?\\s*(\\d{1,2})\\s*(?:\\n|$)")); if (m) { if (ek === "BALCONI") { if (+m[1] > 0) set("BALCONE", +m[1] > 1 ? String(+m[1]) : "SI"); } else set(ek, +m[1]); } }
+    // tipologia generica (la prima della lista che compare nel testo)
+    for (var g = 0; g < TIPI.length; g++) if (TIPI[g][0].test(l)) { set("TIPOLOGIA", TIPI[g][1]); break; }
     // locali
     for (var tip in TIPOLOGIE) if (new RegExp("\\b" + tip + "\\b").test(l)) { set("STANZE", TIPOLOGIE[tip]); set("TIPOLOGIA", tip.charAt(0).toUpperCase() + tip.slice(1)); break; }
     m = l.match(new RegExp(NUM + "\\s*(?:locali|vani)\\b")); if (m) set("STANZE", num(m[1]));
@@ -263,7 +324,9 @@
       set("PIANO", ORD[m[1]] !== undefined ? ORD[m[1]] : m[1]);
     }
     function si(re, neg) { return re.test(l) && !(neg && neg.test(l)); }
-    if (si(/ascensore/, /(senza|privo\s+di|no)\s+ascensore/)) set("ASCENSORE", "SI");
+    var NO_ASC = /(senza|priv[oa]\s+d[i']|\bno|\bnon(?:\s+\S+){0,3})\s+(?:dell'|di\s+)?ascensore/;
+    if (NO_ASC.test(l)) set("ASCENSORE", "NO"); else if (/ascensore/.test(l)) set("ASCENSORE", "SI");
+    if (si(/\bcantin[ae]\b/, /(senza|non\s+\S+)\s+cantina/)) set("CANTINA", "SI");
     if (si(/terrazz/)) set("TERRAZZO", "SI");
     if (si(/balcon/)) set("BALCONE", "SI");
     if (si(/giardin/)) set("GIARDINO", "SI");
@@ -274,9 +337,12 @@
 
     // righe di testo libero
     var righe = libero.split("\n").map(function (r) { return r.trim(); }).filter(Boolean);
+    // prima riga con l'indirizzo (es. "Via Roma, 10 - Latina, LT"): non è un titolo, l'indirizzo è già mostrato
+    if (righe.length > 1 && RE_INDIRIZZO.test(righe[0]) && righe[0].length <= 90 && !/[.;]$/.test(righe[0])) righe.shift();
     var titolo = tag.TITOLO || "";
-    if (!titolo && righe.length && righe[0].length <= 70 && !/[.;]$/.test(righe[0])) titolo = righe[0];
+    if (!titolo && righe.length > 1 && righe[0].length <= 70 && !/[.;:]$/.test(righe[0]) && !RE_ETICHETTA.test(righe[0])) titolo = righe[0];
     var descr = tag.DESCRIZIONE || righe.filter(function (r) { return r !== titolo; }).join("\n");
+    if (titolo && titolo === titolo.toUpperCase() && /[A-Z]{3}/.test(titolo)) titolo = titolo.charAt(0) + titolo.slice(1).toLowerCase();
 
     var campi = Object.assign({}, auto, tag);
     delete campi.TITOLO; delete campi.DESCRIZIONE;
@@ -301,6 +367,7 @@
     GIARDINO: S + '<path d="M12 22v-7"/><path d="M12 15a5 5 0 0 1-5-5 5 5 0 0 1 5-7 5 5 0 0 1 5 7 5 5 0 0 1-5 5z"/><path d="M5 22h14"/></svg>',
     PISCINA: S + '<path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M8 15V5a2 2 0 0 1 4 0M16 15V5a2 2 0 0 0-4 0M8 9h8"/></svg>',
     ARREDATO: S + '<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 18v2M19 18v2"/></svg>',
+    CANTINA: S + '<path d="M3 21V9l9-6 9 6v12"/><path d="M8 21v-7h8v7M8 17.5h8"/><path d="M12 3v3"/></svg>',
     PIN: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
   };
   var plur = function (s, p) { return function (v) { return v + " " + (+v === 1 ? s : p); }; };
@@ -309,31 +376,40 @@
     STANZE: { tipo: "num", testo: plur("locale", "locali") },
     CAMERE: { tipo: "num", testo: plur("camera", "camere") },
     BAGNI: { tipo: "num", testo: plur("bagno", "bagni") },
-    POSTI_AUTO: { tipo: "num", testo: plur("posto auto", "posti auto") },
+    POSTI_AUTO: { tipo: "num", testo: function (v) { return +v === 1 ? "Posto auto" : v + " posti auto"; } },
     BOX: { tipo: "num", testo: function (v) { return +v === 1 ? "Box" : v + " box"; } },
     PIANO: { tipo: "txt", testo: function (v) { return /^(T|PT|0|terra)$/i.test(v) ? "Piano terra" : /^R$/i.test(v) ? "Rialzato" : /attico/i.test(v) ? "Attico" : "Piano " + v; } },
-    ASCENSORE: { tipo: "si", testo: function () { return "Ascensore"; } },
-    TERRAZZO: { tipo: "si", testo: function () { return "Terrazzo"; } },
-    BALCONE: { tipo: "si", testo: function () { return "Balcone"; } },
+    ASCENSORE: { tipo: "sino", testo: function (v) { return valoreSi(v) ? "Ascensore" : "No ascensore"; } },
+    TERRAZZO: { tipo: "siN", testo: function (v) { return +v > 1 ? v + " terrazzi" : "Terrazzo"; } },
+    BALCONE: { tipo: "siN", testo: function (v) { return +v > 1 ? v + " balconi" : "Balcone"; } },
+    CANTINA: { tipo: "si", testo: function () { return "Cantina"; } },
     GIARDINO: { tipo: "si", testo: function () { return "Giardino"; } },
     PISCINA: { tipo: "si", testo: function () { return "Piscina"; } },
     ARREDATO: { tipo: "si", testo: function () { return "Arredato"; } }
   };
-  var ORDINE_PREDEFINITO = "MQ,STANZE,CAMERE,BAGNI,POSTI_AUTO,BOX,PIANO,ASCENSORE,TERRAZZO,BALCONE,GIARDINO,PISCINA,ARREDATO";
-
+  // Le voci con "/" sono raggruppate in un'unica icona (es. "Terrazzo e balcone", "Cantina · Box")
+  var ORDINE_PREDEFINITO = "PIANO,ASCENSORE,STANZE,BAGNI,TERRAZZO/BALCONE,CANTINA/POSTI_AUTO/BOX";
   function valoreSi(v) { return /^(SI|SÌ|S|1|TRUE|X|YES)$/i.test(String(v).trim()); }
-
+  function voce(campi, k) {
+    var d = CARATTERISTICHE[k], v = campi && campi[k];
+    if (!d || v == null || String(v).trim() === "") return null;
+    v = String(v).trim();
+    if (d.tipo === "num" && !(parseFloat(v) > 0)) return null;
+    if (d.tipo === "si" && !valoreSi(v)) return null;
+    if (d.tipo === "siN" && !valoreSi(v) && !(parseFloat(v) > 0)) return null;
+    if (d.tipo === "sino" && !valoreSi(v) && !/^(NO|N|0|FALSE)$/i.test(v)) return null;
+    return { chiave: k, testo: d.testo(v), icona: ICONE[k], no: d.tipo === "sino" && !valoreSi(v) };
+  }
   /** Solo le caratteristiche presenti e significative */
   function caratteristiche(campi, ordine, max) {
     var out = [];
-    String(ordine || ORDINE_PREDEFINITO).split(",").forEach(function (k) {
-      k = k.trim().toUpperCase();
-      var d = CARATTERISTICHE[k], v = campi && campi[k];
-      if (!d || v == null || String(v).trim() === "") return;
-      v = String(v).trim();
-      if (d.tipo === "num" && !(parseFloat(v) > 0)) return;
-      if (d.tipo === "si" && !valoreSi(v)) return;
-      out.push({ chiave: k, testo: d.testo(v), icona: ICONE[k] });
+    String(ordine || ORDINE_PREDEFINITO).split(",").forEach(function (gruppo) {
+      var parti = gruppo.split("/").map(function (k) { return voce(campi, k.trim().toUpperCase()); }).filter(Boolean);
+      if (!parti.length) return;
+      if (parti.length === 1) { out.push(parti[0]); return; }
+      var testi = parti.map(function (p, i) { return i ? p.testo.charAt(0).toLowerCase() + p.testo.slice(1) : p.testo; });
+      out.push({ chiave: parti.map(function (p) { return p.chiave; }).join("/"), icona: parti[0].icona,
+        testo: testi.length === 2 ? testi.join(" e ") : testi.slice(0, -1).join(", ") + " e " + testi[testi.length - 1] });
     });
     return max ? out.slice(0, max) : out;
   }
@@ -378,6 +454,7 @@
     raggruppaImmobili: raggruppaImmobili,
     indirizzoDaCartella: indirizzoDaCartella,
     decodificaTesto: decodificaTesto,
+    estratto: estratto,
     docxXmlInTesto: docxXmlInTesto,
     rtfInTesto: rtfInTesto,
     zipEstrai: zipEstrai,

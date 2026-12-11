@@ -1,9 +1,7 @@
 /* generato automaticamente */
 window.PC_CONFIG = {
   "dati": "dati/annunci.js",
-  "titolo": "I nostri immobili",
-  "sottotitolo": "ProfessioneCasa Latina",
-  "qrUrl": "https://professionecasalatinauno.it/annunci/",
+  "qrUrl": "https://www.professionecasa.it/agenzia/latina-1?contratto=vendita&uso=abitativo&tipologia=casa&pagina=2#page",
   "telefono": "",
   "email": "",
   "secondiPagina": 15,
