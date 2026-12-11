@@ -5,11 +5,12 @@
 
   var DEFAULTS = {
     dati: "dati/annunci.js",      // file dati generato dal builder o dallo script automatico
+    baseFoto: "",                 // prefisso per i percorsi foto (es. "../annunci/" se i dati stanno altrove)
     larghezza: 1080, altezza: 1920,
     maxPerPagina: 8, maxColonne: 2, bilanciaPagine: true,
     margine: 30, spaziatura: 22,
     altezzaHeader: 170, altezzaTimer: 64, altezzaFooter: 280,
-    proporzioneFoto: 0.6,
+    proporzioneFoto: 0.45,  // altezza minima della foto; il resto lo decide il testo
     font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
     coloreSfondo: "#f1f1f2", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
     coloreScheda: "#ffffff", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
@@ -23,6 +24,7 @@
     contrattiVisibili: "VENDITA,AFFITTO",
     statiVisibili: "DISPONIBILE,IN TRATTATIVA,VENDUTO,AFFITTATO",
     secondiPagina: 15, mostraTimer: true,
+    secondiFoto: 3, fotoPerScheda: 5, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
     aggiornaMinuti: 10, paginaIniziale: 0
   };
 
@@ -90,6 +92,8 @@
       (qr ? '<div class="qr">' + qr + "</div>" : "");
   }
 
+  function urlFoto(u) { return /^(https?:|data:|blob:|\/)/.test(u) ? u : cfg.baseFoto + u; }
+
   /* ---------------- schede ---------------- */
   function scheda(a, i, w, h, larga) {
     var orizz = w / h > 1.9;
@@ -98,11 +102,12 @@
     var car = C.caratteristiche(a.campi, cfg.caratteristiche, cfg.maxIcone);
     var prezzo = cfg.mostraPrezzo ? C.formatPrezzo(a) : "";
     var stato = cfg.mostraStato ? C.ETICHETTE_STATO[a.stato] || "" : "";
-    var foto = a.foto && a.foto[0] ? a.foto[0] : "";
+    var foto = (a.foto || []).slice(0, Math.max(1, cfg.fotoPerScheda)).map(urlFoto);
+    var slides = foto.map(function (u, k) { return '<i class="slide' + (k === 0 ? " on" : "") + (foto.length === 1 ? " sola" : "") + '" style="background-image:url(\'' + encodeURI(u) + '\')"></i>'; }).join("");
     var titolo = a.titolo || [a.campi.TIPOLOGIA, a.contratto === "AFFITTO" ? "in affitto" : "in vendita"].filter(Boolean).join(" ") || "Immobile";
     var luogo = a.indirizzo || [a.campi.COMUNE, a.campi.ZONA].filter(Boolean).join(" · ");
     return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 90 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
-      '<div class="foto" style="background-image:url(\'' + encodeURI(foto) + '\')">' +
+      '<div class="foto' + (cfg.panFoto ? " pan" : "") + '">' + slides +
         '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
         (stato ? '<span class="nastro">' + esc(stato) + "</span>" : "") +
         (a.campi.CLASSE_ENERGETICA ? '<span class="classe c-' + esc(a.campi.CLASSE_ENERGETICA.charAt(0)) + '">' + esc(a.campi.CLASSE_ENERGETICA) + "</span>" : "") +
@@ -133,6 +138,7 @@
     }).join("");
     aggiornaConta();
     avviaTimer();
+    avviaSlider();
   }
 
   function aggiornaConta() {
@@ -159,6 +165,30 @@
     tick(); tTimer = setInterval(tick, 250);
   }
 
+  /* slider foto: ogni scheda mostra le sue foto una dopo l'altra (pan orizzontale + dissolvenza) */
+  var tSlider = [];
+  function avviaSlider() {
+    tSlider.forEach(function (t) { clearTimeout(t); clearInterval(t); });
+    tSlider = [];
+    // durate già calcolate (niente calc() sui tempi: alcuni browser dei player non lo supportano)
+    stage.style.setProperty("--sfd", (cfg.secondiFoto + 0.8) + "s");
+    stage.style.setProperty("--sfs", (cfg.secondiFoto * 2.5) + "s");
+    Array.prototype.forEach.call(document.querySelectorAll("#griglia .foto"), function (box, i) {
+      var sl = box.querySelectorAll(".slide");
+      if (sl.length < 2) return;
+      var k = 0;
+      tSlider.push(setTimeout(function () {
+        tSlider.push(setInterval(function () {
+          var prima = sl[k];
+          k = (k + 1) % sl.length;
+          Array.prototype.forEach.call(sl, function (x) { x.classList.remove("out"); });
+          prima.classList.remove("on"); prima.classList.add("out");
+          sl[k].classList.remove("on"); void sl[k].offsetWidth; sl[k].classList.add("on");
+        }, cfg.secondiFoto * 1000));
+      }, i * cfg.sfasamentoFoto * 1000));
+    });
+  }
+
   function avviaRotazione() {
     clearInterval(tPagina);
     if (listaPagine.length < 2) return;
@@ -177,7 +207,7 @@
   function usaDati(d) {
     tutti = filtra((d && d.annunci) || []);
     listaPagine = C.pagine(tutti, Math.max(1, cfg.maxPerPagina), cfg.bilanciaPagine);
-    tutti.forEach(function (a) { if (a.foto && a.foto[0]) (new Image()).src = a.foto[0]; });
+    tutti.forEach(function (a) { (a.foto || []).slice(0, cfg.fotoPerScheda).forEach(function (u) { (new Image()).src = urlFoto(u); }); });
     if (pagina >= listaPagine.length) pagina = 0;
     mostraPagina(pagina);
     avviaRotazione();

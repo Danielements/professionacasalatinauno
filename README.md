@@ -1,3 +1,3 @@
-# Vetrina annunci
+# Sito e annunci
 
-Contenuto generato automaticamente dal NAS: non modificare a mano, verrà sovrascritto.
+Contenuto pubblicato automaticamente dal NAS: non modificare a mano, verrà sovrascritto.

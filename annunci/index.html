@@ -52,7 +52,7 @@
 </head>
 <body>
 <header>
-  <img src="../logo.png" alt="ProfessioneCasa">
+  <img src="./logo.png" alt="ProfessioneCasa">
   <h1>I nostri immobili</h1>
   <p>Gli stessi annunci che hai visto in vetrina, sempre aggiornati.</p>
   <nav class="tabs"><button data-c="VENDITA" class="on">Vendita</button><button data-c="AFFITTO">Affitto</button></nav>
@@ -63,7 +63,7 @@
 <footer id="agg"></footer>
 
 <script src="config.js"></script>
-<script src="../pc-core.js"></script>
+<script src="./pc-core.js"></script>
 <script>
 (function () {
   var C = PCCore, tutti = [], contratto = "VENDITA", stato = "", testo = "";
@@ -95,7 +95,7 @@
       return !q || [a.titolo, a.indirizzo, a.descrizione].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     lista.innerHTML = vis.length ? vis.map(function (a) {
-      return '<article class="card" data-id="' + esc(a.id) + '"><div class="foto" style="background-image:url(\'../' + encodeURI(a.foto[0] || "") + '\')">' + badge(a) + nastro(a) + "</div>" +
+      return '<article class="card" data-id="' + esc(a.id) + '"><div class="foto" style="background-image:url(\'./' + encodeURI(a.foto[0] || "") + '\')">' + badge(a) + nastro(a) + "</div>" +
         '<div class="corpo"><div class="prezzo">' + esc(C.formatPrezzo(a) || "Prezzo su richiesta") + '</div><div class="titolo">' + esc(titolo(a)) + '</div><div class="luogo">' + esc(a.indirizzo) + '</div><div class="icone">' + icone(a) + "</div></div></article>";
     }).join("") : '<div class="vuoto">Nessun immobile in questa sezione.</div>';
   }
@@ -104,7 +104,7 @@
     var tel = cfg.telefono ? '<a href="tel:' + esc(cfg.telefono) + '">Chiama</a>' : "";
     var mail = cfg.email ? '<a class="sec" href="mailto:' + esc(cfg.email) + "?subject=" + encodeURIComponent("Informazioni " + a.indirizzo) + '">Scrivici</a>' : "";
     dlg.innerHTML = '<div class="bc"><button class="chiudi" aria-label="Chiudi">×</button></div><div class="galleria">' +
-      a.foto.map(function (u) { return '<img loading="lazy" src="../' + encodeURI(u) + '" alt="">'; }).join("") + "</div>" +
+      a.foto.map(function (u) { return '<img loading="lazy" src="./' + encodeURI(u) + '" alt="">'; }).join("") + "</div>" +
       (a.foto.length > 1 ? '<div class="nfoto">' + a.foto.length + " foto · scorri</div>" : "") +
       '<div class="dett"><div class="prezzo">' + esc(C.formatPrezzo(a) || "Prezzo su richiesta") + "</div>" +
       '<div class="titolo">' + esc(titolo(a)) + '</div><div class="luogo">' + esc(a.indirizzo) + " · " + esc(etStato(a)) + "</div>" +
@@ -125,7 +125,7 @@
   dlg.onclose = function () { history.replaceState(null, "", location.pathname); };
 
   var s = document.createElement("script");
-  s.src = "../dati/annunci.js?t=" + Date.now();
+  s.src = "./dati/annunci.js?t=" + Date.now();
   s.onload = function () {
     var d = window.PC_DATI || { annunci: [] };
     tutti = d.annunci.filter(function (a) { return a.attivo !== false; });

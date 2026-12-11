@@ -1,4 +1,2 @@
-/dati/annunci.js
-  Cache-Control: no-cache
-/dati/annunci.json
+/annunci/dati/*
   Cache-Control: no-cache

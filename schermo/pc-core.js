@@ -1,0 +1,394 @@
+/*!
+ * ProfessioneCasa - nucleo condiviso (browser + Node)
+ * - interpreta la struttura cartelle del NAS (SCHERMO/CONTRATTO/STATO/IMMOBILE/...)
+ * - estrae i dati dell'annuncio dal testo (tag [CHIAVE,valore] + riconoscimento automatico)
+ * - calcola la griglia adattiva (1..8 annunci)
+ * - icone e formattazione
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.PCCore = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  /* ================================================================ *
+   *  STRUTTURA CARTELLE
+   * ================================================================ */
+  // Riconoscimento tollerante (nomi normalizzati: maiuscolo, senza accenti, spazi singoli)
+  function contrattoDa(nome) {
+    var n = norm(nome);
+    if (/^(AFFITT|LOCAZ|LOCAT|IN AFFITTO)/.test(n)) return "AFFITTO";
+    if (/^(VENDIT|VENDITE|IN VENDITA)/.test(n)) return "VENDITA";
+    return "";
+  }
+  function statoDa(nome) {
+    var n = norm(nome);
+    if (/TRATTATIV|PROPOST|OPZIONAT|RISERVAT/.test(n)) return "IN TRATTATIVA";
+    if (/^VENDUT/.test(n)) return "VENDUTO";
+    if (/^(AFFITTAT|LOCAT|NOLEGGIAT)/.test(n)) return "AFFITTATO";
+    if (/DISPONIBIL|^DA (AFFITTARE|VENDERE|LOCARE)|^IN (VENDITA|AFFITTO)|^ATTIV|^LIBER/.test(n)) return "DISPONIBILE";
+    return "";
+  }
+  // Cartelle di sistema da ignorare ovunque (Synology, Windows, macOS)
+  var RE_SISTEMA = /^(@eadir|@tmp|@recycle|#recycle|#snapshot|\.|~\$|thumbs\.db$|desktop\.ini$|\$recycle\.bin$|system volume information$)/i;
+  function eDiSistema(parti) { for (var i = 0; i < parti.length; i++) if (RE_SISTEMA.test(parti[i])) return true; return false; }
+  var RE_IMG = /\.(jpe?g|png|webp)$/i;
+  var RE_SENZA_LOGO = /senza[\s_-]*logo/i;
+  var RE_CON_LOGO = /con[\s_-]*logo/i;
+  var PRIORITA_TESTO = { txt: 1, docx: 2, rtf: 3, pdf: 4 };
+
+  function norm(s) {
+    return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[_\s]+/g, " ").trim().toUpperCase();
+  }
+
+  /** "FOTO VIA APPIA 12" -> "Via Appia 12" */
+  function indirizzoDaCartella(nome) {
+    var s = String(nome).replace(/^\s*foto\s*[-_:]*\s*/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+    return s.toLowerCase().replace(/(^|[\s'’(\/-])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); })
+      .replace(/\b(Di|De|Del|Della|Dei|Degli|Delle|Da|Dal|E|In|A)\b(?!\s*\d)/g, function (w) { return w.toLowerCase(); })
+      .replace(/^(\p{L})/u, function (c) { return c.toUpperCase(); });
+  }
+
+  function slug(s) {
+    return norm(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  }
+
+  /**
+   * Raggruppa un elenco di file (percorsi relativi alla cartella SCHERMO, separati da "/") in immobili.
+   * Ogni file: { path: "VENDITA/DA VENDERE/FOTO VIA ROMA 1/senza logo/1.jpg", size, ref }
+   * ref = qualunque cosa serva al chiamante per leggere il file (File del browser, percorso Node...).
+   *
+   * Regole:
+   *  - livello 1: AFFITTO / VENDITA (nomi tolleranti)
+   *  - livello 2 (facoltativo): stato (DISPONIBILE, DA VENDERE, DA AFFITTARE, IN TRATTATIVA, VENDUTO...)
+   *  - l'immobile è la cartella che contiene "senza logo", risalendo finché la cartella superiore
+   *    non contiene altri immobili (così regge livelli in più, es. IMMOBILE/FOTO VIA.../senza logo)
+   *  - senza nessuna cartella "senza logo": immobile = prima cartella sotto lo stato
+   */
+  function raggruppaImmobili(files) {
+    var avvisi = [], voci = [], statiSconosciuti = {};
+    files.forEach(function (f) {
+      var parti = f.path.split("/").filter(Boolean);
+      var iS = parti.map(norm).lastIndexOf("SCHERMO");
+      if (iS >= 0) parti = parti.slice(iS + 1);
+      if (eDiSistema(parti) || parti.length < 3) return;
+      var contratto = contrattoDa(parti[0]);
+      if (!contratto) return;
+      var stato = statoDa(parti[1]), base = 1, statoCartella = "";
+      if (stato) { statoCartella = parti[1]; base = 2; }
+      else { stato = "DISPONIBILE"; statiSconosciuti[parti[0] + "/" + parti[1]] = 1; }
+      if (parti.length < base + 2) return; // serve almeno IMMOBILE/file
+      voci.push({ f: f, parti: parti, contratto: contratto, stato: stato, statoCartella: statoCartella, base: base });
+    });
+
+    // 1) ancore: cartelle che contengono "senza logo" (percorso completo come chiave)
+    var ancore = {};
+    voci.forEach(function (v) {
+      for (var k = v.base; k < v.parti.length - 1; k++) {
+        if (RE_SENZA_LOGO.test(v.parti[k]) && k > v.base) { ancore[v.parti.slice(0, k).join("/")] = v; break; }
+      }
+    });
+    // 2) radice di ogni ancora: si risale finché il genitore contiene una sola ancora e resta sotto lo stato
+    var listaAncore = Object.keys(ancore);
+    function quanteSotto(pref) { var n = 0; listaAncore.forEach(function (a) { if (a === pref || a.indexOf(pref + "/") === 0) n++; }); return n; }
+    var radici = {};
+    listaAncore.forEach(function (a) {
+      var v = ancore[a], seg = a.split("/"), r = seg.length;
+      while (r - 1 > v.base && quanteSotto(seg.slice(0, r - 1).join("/")) === 1) r--;
+      radici[seg.slice(0, r).join("/")] = { v: v, ancora: seg[seg.length - 1] };
+    });
+    var chiaviRadici = Object.keys(radici).sort(function (x, y) { return y.length - x.length; });
+
+    var mappa = {}, ordine = [];
+    voci.forEach(function (v) {
+      var p = v.parti.join("/"), radice = null;
+      for (var i = 0; i < chiaviRadici.length; i++) if (p.indexOf(chiaviRadici[i] + "/") === 0) { radice = chiaviRadici[i]; break; }
+      if (!radice) radice = v.parti.slice(0, v.base + 1).join("/"); // nessun "senza logo": prima cartella sotto lo stato
+      var imm = mappa[radice];
+      if (!imm) {
+        var seg = radice.split("/"), cartella = seg[seg.length - 1];
+        var ancora = radici[radice] ? radici[radice].ancora : "";
+        // l'indirizzo è nella cartella "FOTO …" oppure nel nome con un numero civico
+        var nomeIndirizzo = /^foto\b/i.test(ancora) || (!/\d/.test(cartella) && /\d/.test(ancora)) ? ancora : cartella;
+        imm = mappa[radice] = {
+          id: slug(seg.join(" ")),
+          contratto: v.contratto, stato: v.stato, cartellaStato: v.statoCartella,
+          cartella: seg.slice(v.base).join("/"), indirizzo: indirizzoDaCartella(nomeIndirizzo),
+          fotoSenzaLogo: [], fotoAltre: [], testi: []
+        };
+        ordine.push(radice);
+      }
+      var interno = p.slice(radice.length + 1).split("/"), nome = interno[interno.length - 1];
+      var sottocartelle = interno.slice(0, -1).join("/");
+      if (RE_IMG.test(nome)) {
+        if (RE_SENZA_LOGO.test(sottocartelle)) imm.fotoSenzaLogo.push(v.f);
+        else if (!RE_CON_LOGO.test(sottocartelle)) imm.fotoAltre.push(v.f);
+      } else {
+        var est = (nome.split(".").pop() || "").toLowerCase();
+        if (PRIORITA_TESTO[est]) imm.testi.push({ file: v.f, est: est, profondita: interno.length });
+        else if (est === "doc") avvisi.push("Formato .doc non leggibile, salvarlo come .docx: " + v.f.path);
+      }
+    });
+    Object.keys(statiSconosciuti).forEach(function (s) { avvisi.push("Cartella non riconosciuta come stato, trattata come immobile disponibile: " + s); });
+
+    var lista = ordine.map(function (k) {
+      var imm = mappa[k];
+      var perNome = function (a, b) { return a.path.localeCompare(b.path, "it", { numeric: true }); };
+      imm.foto = (imm.fotoSenzaLogo.length ? imm.fotoSenzaLogo : imm.fotoAltre).sort(perNome);
+      if (!imm.fotoSenzaLogo.length) avvisi.push("Nessuna cartella 'senza logo' per " + imm.cartella + (imm.foto.length ? ": uso le altre foto" : ": nessuna foto"));
+      imm.testi.sort(function (a, b) { return (a.profondita - b.profondita) || (PRIORITA_TESTO[a.est] - PRIORITA_TESTO[b.est]); });
+      imm.testo = imm.testi[0] || null;
+      if (!imm.testo) avvisi.push("Nessun testo (txt/docx/pdf) per " + imm.cartella);
+      delete imm.fotoSenzaLogo; delete imm.fotoAltre;
+      return imm;
+    }).filter(function (imm) {
+      if (!imm.foto.length && !imm.testo) { avvisi.push("Ignorata (né foto né testo): " + imm.cartella); return false; }
+      return true;
+    });
+    return { immobili: lista, avvisi: avvisi };
+  }
+
+  /* ================================================================ *
+   *  ESTRAZIONE TESTO DA FORMATI
+   * ================================================================ */
+  function decodificaTesto(bytes) {
+    if (typeof TextDecoder !== "undefined") {
+      try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch (e) { return new TextDecoder("windows-1252").decode(bytes); }
+    }
+    return Buffer.from(bytes).toString("utf8");
+  }
+
+  /** word/document.xml -> testo semplice (paragrafi su righe separate) */
+  function docxXmlInTesto(xml) {
+    return xml
+      .replace(/<w:tab\/>/g, "\t")
+      .replace(/<w:br[^>]*\/>/g, "\n")
+      .replace(/<\/w:p>/g, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(+n); })
+      .replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function rtfInTesto(rtf) {
+    return rtf.replace(/\\par[d]?/g, "\n").replace(/\\'([0-9a-f]{2})/gi, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/\\[a-z]+-?\d* ?/gi, "").replace(/[{}]/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  /** Lettore ZIP minimo (per .docx): restituisce i byte decompressi di un file interno */
+  function zipEstrai(bytes, nomeCercato, inflateRaw) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("zip non valido");
+    var n = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true);
+    for (var k = 0; k < n; k++) {
+      var metodo = dv.getUint16(off + 10, true), compSize = dv.getUint32(off + 20, true);
+      var lNome = dv.getUint16(off + 28, true), lExtra = dv.getUint16(off + 30, true), lComm = dv.getUint16(off + 32, true);
+      var locale = dv.getUint32(off + 42, true);
+      var nome = decodificaTesto(bytes.subarray(off + 46, off + 46 + lNome));
+      if (nome === nomeCercato) {
+        var lnl = dv.getUint16(locale + 26, true), lel = dv.getUint16(locale + 28, true);
+        var dati = bytes.subarray(locale + 30 + lnl + lel, locale + 30 + lnl + lel + compSize);
+        return metodo === 0 ? Promise.resolve(dati) : Promise.resolve(inflateRaw(dati));
+      }
+      off += 46 + lNome + lExtra + lComm;
+    }
+    return Promise.reject(new Error(nomeCercato + " non trovato"));
+  }
+
+  /* ================================================================ *
+   *  ESTRAZIONE CAMPI DAL TESTO
+   *  1) tag espliciti [CHIAVE,valore]  (hanno sempre la precedenza)
+   *  2) riconoscimento automatico da testo libero (regole, niente AI)
+   * ================================================================ */
+  var RE_TAG = /\[\s*([A-Za-zÀ-ÿ0-9_ ]+?)\s*[,:]\s*([^\]]*?)\s*\]/g;
+  var ALIAS = {
+    METRI_QUADRI: "MQ", SUPERFICIE: "MQ", M2: "MQ", LOCALI: "STANZE", VANI: "STANZE",
+    BAGNO: "BAGNI", CAMERA: "CAMERE", CAMERE_DA_LETTO: "CAMERE",
+    POSTO_AUTO: "POSTI_AUTO", POSTI_MACCHINA: "POSTI_AUTO", POSTO_MACCHINA: "POSTI_AUTO", PARCHEGGIO: "POSTI_AUTO",
+    GARAGE: "BOX", BOX_AUTO: "BOX", CLASSE: "CLASSE_ENERGETICA", APE: "CLASSE_ENERGETICA",
+    CITTA: "COMUNE", QUARTIERE: "ZONA", RIFERIMENTO: "RIF", INDIRIZZO: "INDIRIZZO"
+  };
+  var NUMERI = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, doppio: 2, doppi: 2, tripli: 3 };
+  var TIPOLOGIE = { monolocale: 1, bilocale: 2, trilocale: 3, quadrilocale: 4, pentalocale: 5, plurilocale: 6 };
+  var NUM = "(\\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto)";
+  function num(s) { s = String(s).toLowerCase(); return NUMERI[s] || parseInt(s, 10) || 0; }
+
+  function chiaveTag(k) {
+    k = norm(k).replace(/ /g, "_");
+    return ALIAS[k] || k;
+  }
+
+  function estraiCampi(testo) {
+    var t = String(testo || "").replace(/\r/g, "");
+    var tag = {}, m;
+    RE_TAG.lastIndex = 0;
+    while ((m = RE_TAG.exec(t))) tag[chiaveTag(m[1])] = m[2].trim();
+    var libero = t.replace(RE_TAG, " ").replace(/[ \t]+/g, " ");
+    var l = libero.toLowerCase();
+    var auto = {};
+    function set(k, v) { if (v !== undefined && v !== null && v !== "" && !(k in auto)) auto[k] = String(v); }
+
+    // prezzo
+    m = libero.match(/(?:€|euro|eur\.?)\s*(\d[\d.]*)(?:,\d+)?/i) || libero.match(/(\d{1,3}(?:\.\d{3})+|\d{3,})(?:,\d+)?\s*(?:€|euro)/i);
+    if (m) set("PREZZO", m[1].replace(/\./g, "").replace(/,\d+$/, ""));
+    else if (/trattativa\s+riservata/i.test(libero)) set("PREZZO", "Trattativa riservata");
+    // superficie
+    m = l.match(/(\d{2,4}(?:[.,]\d+)?)\s*(?:mq|m2|m²|metri\s*quadr)/) || l.match(/(?:mq|superficie|metratura)\s*[:.]?\s*(?:di\s*)?(\d{2,4})/);
+    if (m) set("MQ", Math.round(parseFloat(m[1].replace(",", "."))));
+    // locali
+    for (var tip in TIPOLOGIE) if (new RegExp("\\b" + tip + "\\b").test(l)) { set("STANZE", TIPOLOGIE[tip]); set("TIPOLOGIA", tip.charAt(0).toUpperCase() + tip.slice(1)); break; }
+    m = l.match(new RegExp(NUM + "\\s*(?:locali|vani)\\b")); if (m) set("STANZE", num(m[1]));
+    // camere
+    m = l.match(new RegExp(NUM + "\\s*camer[ae]")); if (m) set("CAMERE", num(m[1]));
+    else if (/\bcamera\s+(?:da\s+letto|matrimoniale|singola)/.test(l)) set("CAMERE", 1);
+    // bagni
+    m = l.match(new RegExp(NUM + "\\s*bagn[io]")); if (m) set("BAGNI", num(m[1]));
+    else if (/doppi\s+servizi/.test(l)) set("BAGNI", 2);
+    else if (/\bbagno\b/.test(l)) set("BAGNI", 1);
+    // posti auto
+    m = l.match(new RegExp(NUM + "\\s*post[oi]\\s*(?:auto|macchina)")); if (m) set("POSTI_AUTO", num(m[1]));
+    else if (/posto\s*(?:auto|macchina)/.test(l)) set("POSTI_AUTO", 1);
+    // box
+    m = l.match(new RegExp(NUM + "\\s*(?:box|garage)\\b")); if (m) set("BOX", num(m[1]));
+    else if (/\b(box|garage|autorimessa)\b/.test(l)) set("BOX", 1);
+    // piano
+    m = l.match(/piano\s+(terra|rialzato|primo|secondo|terzo|quarto|quinto|sesto|settimo|ottavo|nono|decimo|attico|\d+)\b/) ||
+        l.match(/\b(primo|secondo|terzo|quarto|quinto|sesto|settimo|ottavo|nono|decimo|\d+\s*[°º])\s*(?:ed\s+ultimo\s+)?piano/);
+    if (m) m[1] = m[1].replace(/\s*[°º]$/, "");
+    if (m) {
+      var ORD = { terra: "T", rialzato: "R", primo: 1, secondo: 2, terzo: 3, quarto: 4, quinto: 5, sesto: 6, settimo: 7, ottavo: 8, nono: 9, decimo: 10, attico: "Attico" };
+      set("PIANO", ORD[m[1]] !== undefined ? ORD[m[1]] : m[1]);
+    }
+    function si(re, neg) { return re.test(l) && !(neg && neg.test(l)); }
+    if (si(/ascensore/, /(senza|privo\s+di|no)\s+ascensore/)) set("ASCENSORE", "SI");
+    if (si(/terrazz/)) set("TERRAZZO", "SI");
+    if (si(/balcon/)) set("BALCONE", "SI");
+    if (si(/giardin/)) set("GIARDINO", "SI");
+    if (si(/piscina/)) set("PISCINA", "SI");
+    if (si(/\barredat/, /(non|senza)\s+arredat/)) set("ARREDATO", "SI");
+    m = libero.match(/classe\s*(?:energetica)?\s*[:.]?\s*\b([A-G][1-4]?)\b/i); if (m) set("CLASSE_ENERGETICA", m[1].toUpperCase());
+    m = libero.match(/\brif(?:erimento)?\.?\s*[:.]?\s*([A-Z0-9][A-Z0-9\/-]{1,15})/i); if (m && /\d/.test(m[1])) set("RIF", m[1]);
+
+    // righe di testo libero
+    var righe = libero.split("\n").map(function (r) { return r.trim(); }).filter(Boolean);
+    var titolo = tag.TITOLO || "";
+    if (!titolo && righe.length && righe[0].length <= 70 && !/[.;]$/.test(righe[0])) titolo = righe[0];
+    var descr = tag.DESCRIZIONE || righe.filter(function (r) { return r !== titolo; }).join("\n");
+
+    var campi = Object.assign({}, auto, tag);
+    delete campi.TITOLO; delete campi.DESCRIZIONE;
+    return { campi: campi, titolo: titolo, descrizione: descr.trim(), automatici: Object.keys(auto).filter(function (k) { return !(k in tag); }) };
+  }
+
+  /* ================================================================ *
+   *  CARATTERISTICHE E ICONE
+   * ================================================================ */
+  var S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICONE = {
+    MQ: S + '<path d="M3 3h18v18H3z"/><path d="M3 9h4M3 15h4M9 21v-4M15 21v-4"/><path d="M11 7l6 6M17 7v6h-6"/></svg>',
+    STANZE: S + '<path d="M3 3h18v18H3z"/><path d="M3 12h7v9M10 3v5M14 12h7M14 12v4M10 15v1"/></svg>',
+    CAMERE: S + '<path d="M2 18V7M22 18v-5a3 3 0 0 0-3-3H10v8"/><path d="M2 14h20"/><circle cx="6" cy="10.5" r="2"/></svg>',
+    BAGNI: S + '<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 19l-1 2M17 19l1 2"/></svg>',
+    POSTI_AUTO: S + '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M5 11h14"/></svg>',
+    BOX: S + '<path d="M3 10l9-6 9 6v11H3z"/><path d="M7 21v-8h10v8M7 16h10"/></svg>',
+    PIANO: S + '<path d="M3 21h5v-5h5v-5h5V6h3"/></svg>',
+    ASCENSORE: S + '<rect x="5" y="2" width="14" height="20" rx="1.5"/><path d="M9 9l3-3 3 3M9 15l3 3 3-3"/></svg>',
+    TERRAZZO: S + '<path d="M3 11h18M5 11v8M9 11v8M15 11v8M19 11v8M3 19h18"/><path d="M8 7a4 4 0 0 1 8 0"/></svg>',
+    BALCONE: S + '<path d="M6 3h12v8H6z"/><path d="M3 13h18M5 13v7M9.5 13v7M14.5 13v7M19 13v7M3 20h18"/></svg>',
+    GIARDINO: S + '<path d="M12 22v-7"/><path d="M12 15a5 5 0 0 1-5-5 5 5 0 0 1 5-7 5 5 0 0 1 5 7 5 5 0 0 1-5 5z"/><path d="M5 22h14"/></svg>',
+    PISCINA: S + '<path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M8 15V5a2 2 0 0 1 4 0M16 15V5a2 2 0 0 0-4 0M8 9h8"/></svg>',
+    ARREDATO: S + '<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 18v2M19 18v2"/></svg>',
+    PIN: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+  };
+  var plur = function (s, p) { return function (v) { return v + " " + (+v === 1 ? s : p); }; };
+  var CARATTERISTICHE = {
+    MQ: { tipo: "num", testo: function (v) { return v + " m²"; } },
+    STANZE: { tipo: "num", testo: plur("locale", "locali") },
+    CAMERE: { tipo: "num", testo: plur("camera", "camere") },
+    BAGNI: { tipo: "num", testo: plur("bagno", "bagni") },
+    POSTI_AUTO: { tipo: "num", testo: plur("posto auto", "posti auto") },
+    BOX: { tipo: "num", testo: function (v) { return +v === 1 ? "Box" : v + " box"; } },
+    PIANO: { tipo: "txt", testo: function (v) { return /^(T|PT|0|terra)$/i.test(v) ? "Piano terra" : /^R$/i.test(v) ? "Rialzato" : /attico/i.test(v) ? "Attico" : "Piano " + v; } },
+    ASCENSORE: { tipo: "si", testo: function () { return "Ascensore"; } },
+    TERRAZZO: { tipo: "si", testo: function () { return "Terrazzo"; } },
+    BALCONE: { tipo: "si", testo: function () { return "Balcone"; } },
+    GIARDINO: { tipo: "si", testo: function () { return "Giardino"; } },
+    PISCINA: { tipo: "si", testo: function () { return "Piscina"; } },
+    ARREDATO: { tipo: "si", testo: function () { return "Arredato"; } }
+  };
+  var ORDINE_PREDEFINITO = "MQ,STANZE,CAMERE,BAGNI,POSTI_AUTO,BOX,PIANO,ASCENSORE,TERRAZZO,BALCONE,GIARDINO,PISCINA,ARREDATO";
+
+  function valoreSi(v) { return /^(SI|SÌ|S|1|TRUE|X|YES)$/i.test(String(v).trim()); }
+
+  /** Solo le caratteristiche presenti e significative */
+  function caratteristiche(campi, ordine, max) {
+    var out = [];
+    String(ordine || ORDINE_PREDEFINITO).split(",").forEach(function (k) {
+      k = k.trim().toUpperCase();
+      var d = CARATTERISTICHE[k], v = campi && campi[k];
+      if (!d || v == null || String(v).trim() === "") return;
+      v = String(v).trim();
+      if (d.tipo === "num" && !(parseFloat(v) > 0)) return;
+      if (d.tipo === "si" && !valoreSi(v)) return;
+      out.push({ chiave: k, testo: d.testo(v), icona: ICONE[k] });
+    });
+    return max ? out.slice(0, max) : out;
+  }
+
+  function formatPrezzo(a) {
+    var p = String(a.campi && a.campi.PREZZO || "").trim();
+    if (!p) return "";
+    var n = parseFloat(p.replace(/[€\s.]/g, "").replace(",", "."));
+    if (!/^[€\d\s.,]+$/.test(p) || !n) return p;
+    var s = "€ " + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return a.contratto === "AFFITTO" ? s + "/mese" : s;
+  }
+
+  /* ================================================================ *
+   *  GRIGLIA ADATTIVA
+   *  n annunci in una pagina (max = righe*colonne massime).
+   *  1-3: una colonna; 4-8: due colonne; se dispari l'ultima scheda
+   *  occupa tutta la riga.
+   * ================================================================ */
+  function griglia(n, maxColonne) {
+    maxColonne = maxColonne || 2;
+    if (n <= 0) return { righe: 1, colonne: 1, ultimaLarga: false };
+    var colonne = n <= 3 ? 1 : Math.min(maxColonne, 2);
+    if (maxColonne === 1) colonne = 1;
+    var righe = Math.ceil(n / colonne);
+    return { righe: righe, colonne: colonne, ultimaLarga: colonne > 1 && n % colonne !== 0 };
+  }
+
+  /** suddivide gli annunci in pagine da max "perPagina", bilanciando (es. 10 -> 5+5 e non 8+2) */
+  function pagine(lista, perPagina, bilancia) {
+    var n = lista.length, out = [];
+    if (!n) return out;
+    var np = Math.ceil(n / perPagina);
+    var dim = bilancia ? Math.ceil(n / np) : perPagina;
+    for (var i = 0; i < n; i += dim) out.push(lista.slice(i, i + dim));
+    return out;
+  }
+
+  var ETICHETTE_STATO = { "DISPONIBILE": "", "IN TRATTATIVA": "In trattativa", "VENDUTO": "Venduto", "AFFITTATO": "Affittato" };
+
+  return {
+    raggruppaImmobili: raggruppaImmobili,
+    indirizzoDaCartella: indirizzoDaCartella,
+    decodificaTesto: decodificaTesto,
+    docxXmlInTesto: docxXmlInTesto,
+    rtfInTesto: rtfInTesto,
+    zipEstrai: zipEstrai,
+    estraiCampi: estraiCampi,
+    caratteristiche: caratteristiche,
+    formatPrezzo: formatPrezzo,
+    griglia: griglia,
+    pagine: pagine,
+    slug: slug,
+    ICONE: ICONE,
+    ORDINE_PREDEFINITO: ORDINE_PREDEFINITO,
+    ETICHETTE_STATO: ETICHETTE_STATO
+  };
+});

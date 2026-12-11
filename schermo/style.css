@@ -47,7 +47,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 }
 @keyframes entra { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 .scheda .foto { position: relative; overflow: hidden; flex: 1 1 0; min-height: calc(var(--pf) * 100%); background: #d9d9db center/cover no-repeat; }
-.scheda .foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.55), transparent 45%); }
+.scheda .foto::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0,0,0,.55), transparent 45%); }
+/* slider foto: ogni foto riempie il riquadro, scorre lungo l'asse X (o Y se verticale) e poi sfuma nella successiva */
+.slide { position: absolute; inset: 0; background: #d9d9db center/cover no-repeat; opacity: 0; transition: opacity .8s ease; }
+.slide.on { opacity: 1; z-index: 0; }
+.slide.out { opacity: 0; }
+.pan .slide.on, .pan .slide.out { animation: pan var(--sfd, 3.8s) linear forwards; }
+.pan .slide.sola { animation: pan var(--sfs, 7.5s) ease-in-out infinite alternate; }
+@keyframes pan { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 .scheda.orizz { flex-direction: row; }
 .scheda.orizz .foto { flex: 0 0 52%; }
 .scheda.orizz .foto::after { display: none; }
