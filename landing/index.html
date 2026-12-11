@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProfessioneCasa Latina - I nostri immobili</title>
+<style>
+  :root { --rosso:#e21e1c; --grigio:#6f7073; --sfondo:#f4f4f5; --testo:#2b2b2d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat','Segoe UI',Roboto,Arial,sans-serif; background: var(--sfondo); color: var(--testo); }
+  header { background: #fff; padding: 18px 18px 0; border-bottom: 1px solid #e6e6e8; }
+  header img { height: 34px; display: block; }
+  header h1 { font-size: 24px; margin: 16px 0 4px; font-weight: 800; }
+  header p { color: var(--grigio); font-size: 14px; margin-bottom: 14px; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { flex: 1; border: 0; background: none; font: inherit; font-weight: 700; font-size: 15px; padding: 12px 6px; color: var(--grigio); border-bottom: 3px solid transparent; cursor: pointer; }
+  .tabs button.on { color: var(--rosso); border-color: var(--rosso); }
+  .filtri { position: sticky; top: 0; z-index: 5; background: var(--sfondo); padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #e6e6e8; }
+  .chip { border: 1px solid #cfcfd2; background: #fff; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .chip.on { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+  .chip small { opacity: .7; margin-left: 3px; }
+  #cerca { flex: 1 1 160px; border: 1px solid #cfcfd2; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 14px rgba(0,0,0,.07); cursor: pointer; }
+  .card .foto { aspect-ratio: 16/10; background: #ddd center/cover; position: relative; overflow: hidden; }
+  .badge { position: absolute; top: 10px; left: 10px; color: #fff; background: var(--rosso); font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 5px 9px; border-radius: 4px; text-transform: uppercase; }
+  .badge.affitto { background: var(--grigio); }
+  .nastro { position: absolute; top: 18px; right: -40px; width: 160px; transform: rotate(35deg); text-align: center; background: var(--rosso); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 1px; padding: 5px 0; text-transform: uppercase; }
+  .nastro.trattativa { background: #f4a521; color: #222; }
+  .card .corpo { padding: 12px 15px 15px; border-top: 3px solid var(--rosso); }
+  .prezzo { font-size: 21px; font-weight: 800; color: var(--rosso); }
+  .titolo { font-weight: 700; margin-top: 3px; }
+  .luogo { font-size: 13px; color: var(--grigio); margin-top: 2px; }
+  .icone { display: flex; flex-wrap: wrap; gap: 7px 13px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #eee; }
+  .icona { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
+  .icona svg { width: 19px; height: 19px; color: var(--rosso); }
+  .vuoto { grid-column: 1/-1; text-align: center; padding: 40px; color: var(--grigio); }
+  dialog { border: 0; border-radius: 16px; width: min(720px, 94vw); max-height: 92vh; padding: 0; overflow: auto; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  .galleria { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #111; }
+  .galleria img { width: 100%; flex: none; scroll-snap-align: start; aspect-ratio: 4/3; object-fit: cover; }
+  .nfoto { font-size: 12px; color: var(--grigio); padding: 6px 20px 0; }
+  .dett { padding: 12px 20px 24px; }
+  .dett p { margin-top: 12px; line-height: 1.55; white-space: pre-line; }
+  .bc { position: sticky; top: 0; height: 0; z-index: 3; }
+  .chiudi { position: absolute; top: 10px; right: 10px; border: 0; background: rgba(0,0,0,.6); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; z-index: 2; }
+  .azioni { display: flex; gap: 10px; margin-top: 18px; }
+  .azioni a { flex: 1; text-align: center; background: var(--rosso); color: #fff; padding: 13px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  .azioni a.sec { background: #fff; color: var(--rosso); border: 2px solid var(--rosso); }
+  footer { text-align: center; padding: 26px 16px 40px; font-size: 12px; color: var(--grigio); }
+</style>
+</head>
+<body>
+<header>
+  <img src="../logo.png" alt="ProfessioneCasa">
+  <h1>I nostri immobili</h1>
+  <p>Gli stessi annunci che hai visto in vetrina, sempre aggiornati.</p>
+  <nav class="tabs"><button data-c="VENDITA" class="on">Vendita</button><button data-c="AFFITTO">Affitto</button></nav>
+</header>
+<div class="filtri" id="filtri"></div>
+<main id="lista"><div class="vuoto">Caricamento…</div></main>
+<dialog id="dlg"></dialog>
+<footer id="agg"></footer>
+
+<script src="config.js"></script>
+<script src="../pc-core.js"></script>
+<script>
+(function () {
+  var C = PCCore, tutti = [], contratto = "VENDITA", stato = "", testo = "";
+  var LBL = { DISPONIBILE: { VENDITA: "Da vendere", AFFITTO: "Da affittare" }, "IN TRATTATIVA": "In trattativa", VENDUTO: "Venduto", AFFITTATO: "Affittato" };
+  var cfg = window.PC_LANDING || {};
+  var lista = document.getElementById("lista"), dlg = document.getElementById("dlg");
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function etStato(a) { var l = LBL[a.stato]; return typeof l === "object" ? l[a.contratto] : l; }
+  function nastro(a) { var e = C.ETICHETTE_STATO[a.stato]; return e ? '<span class="nastro' + (a.stato === "IN TRATTATIVA" ? " trattativa" : "") + '">' + esc(e) + "</span>" : ""; }
+  function badge(a) { return '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>"; }
+  function icone(a) { return C.caratteristiche(a.campi).map(function (x) { return '<span class="icona">' + x.icona + esc(x.testo) + "</span>"; }).join(""); }
+  function titolo(a) { return a.titolo || [a.campi.TIPOLOGIA || "Immobile", a.contratto === "AFFITTO" ? "in affitto" : "in vendita"].join(" "); }
+
+  function filtri() {
+    var qui = tutti.filter(function (a) { return a.contratto === contratto; });
+    var conta = {}; qui.forEach(function (a) { conta[a.stato] = (conta[a.stato] || 0) + 1; });
+    var html = '<button class="chip' + (!stato ? " on" : "") + '" data-s="">Tutti<small>' + qui.length + "</small></button>";
+    ["DISPONIBILE", "IN TRATTATIVA", "VENDUTO", "AFFITTATO"].forEach(function (s) {
+      if (conta[s]) html += '<button class="chip' + (stato === s ? " on" : "") + '" data-s="' + s + '">' + esc(etStato({ stato: s, contratto: contratto })) + "<small>" + conta[s] + "</small></button>";
+    });
+    document.getElementById("filtri").innerHTML = html + '<input id="cerca" type="search" placeholder="Cerca via, zona, caratteristica…" value="' + esc(testo) + '">';
+    document.getElementById("cerca").oninput = function (e) { testo = e.target.value; render(); };
+  }
+
+  function render() {
+    var q = testo.toLowerCase();
+    var vis = tutti.filter(function (a) {
+      if (a.contratto !== contratto || (stato && a.stato !== stato)) return false;
+      return !q || [a.titolo, a.indirizzo, a.descrizione].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+    lista.innerHTML = vis.length ? vis.map(function (a) {
+      return '<article class="card" data-id="' + esc(a.id) + '"><div class="foto" style="background-image:url(\'../' + encodeURI(a.foto[0] || "") + '\')">' + badge(a) + nastro(a) + "</div>" +
+        '<div class="corpo"><div class="prezzo">' + esc(C.formatPrezzo(a) || "Prezzo su richiesta") + '</div><div class="titolo">' + esc(titolo(a)) + '</div><div class="luogo">' + esc(a.indirizzo) + '</div><div class="icone">' + icone(a) + "</div></div></article>";
+    }).join("") : '<div class="vuoto">Nessun immobile in questa sezione.</div>';
+  }
+
+  function apri(a) {
+    var tel = cfg.telefono ? '<a href="tel:' + esc(cfg.telefono) + '">Chiama</a>' : "";
+    var mail = cfg.email ? '<a class="sec" href="mailto:' + esc(cfg.email) + "?subject=" + encodeURIComponent("Informazioni " + a.indirizzo) + '">Scrivici</a>' : "";
+    dlg.innerHTML = '<div class="bc"><button class="chiudi" aria-label="Chiudi">×</button></div><div class="galleria">' +
+      a.foto.map(function (u) { return '<img loading="lazy" src="../' + encodeURI(u) + '" alt="">'; }).join("") + "</div>" +
+      (a.foto.length > 1 ? '<div class="nfoto">' + a.foto.length + " foto · scorri</div>" : "") +
+      '<div class="dett"><div class="prezzo">' + esc(C.formatPrezzo(a) || "Prezzo su richiesta") + "</div>" +
+      '<div class="titolo">' + esc(titolo(a)) + '</div><div class="luogo">' + esc(a.indirizzo) + " · " + esc(etStato(a)) + "</div>" +
+      '<div class="icone">' + icone(a) + (a.campi.CLASSE_ENERGETICA ? '<span class="icona">Classe ' + esc(a.campi.CLASSE_ENERGETICA) + "</span>" : "") + "</div>" +
+      (a.descrizione ? "<p>" + esc(a.descrizione) + "</p>" : "") +
+      (tel || mail ? '<div class="azioni">' + tel + mail + "</div>" : "") + "</div>";
+    dlg.querySelector(".chiudi").onclick = function () { dlg.close(); };
+    dlg.showModal();
+    history.replaceState(null, "", "?id=" + encodeURIComponent(a.id));
+  }
+
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.onclick = function () { document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); }); contratto = b.dataset.c; stato = ""; filtri(); render(); };
+  });
+  document.getElementById("filtri").onclick = function (e) { var c = e.target.closest(".chip"); if (c) { stato = c.dataset.s; filtri(); render(); } };
+  lista.onclick = function (e) { var c = e.target.closest(".card"); if (c) tutti.forEach(function (a) { if (a.id === c.dataset.id) apri(a); }); };
+  dlg.onclick = function (e) { if (e.target === dlg) dlg.close(); };
+  dlg.onclose = function () { history.replaceState(null, "", location.pathname); };
+
+  var s = document.createElement("script");
+  s.src = "../dati/annunci.js?t=" + Date.now();
+  s.onload = function () {
+    var d = window.PC_DATI || { annunci: [] };
+    tutti = d.annunci.filter(function (a) { return a.attivo !== false; });
+    if (!tutti.some(function (a) { return a.contratto === "VENDITA"; }) && tutti.length) document.querySelector('.tabs [data-c="AFFITTO"]').click();
+    filtri(); render();
+    if (d.generato) document.getElementById("agg").textContent = "ProfessioneCasa Latina · aggiornato il " + new Date(d.generato).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+    var id = new URLSearchParams(location.search).get("id");
+    if (id) tutti.forEach(function (a) { if (a.id === id) { if (a.contratto !== contratto) document.querySelector('.tabs [data-c="' + a.contratto + '"]').click(); apri(a); } });
+  };
+  s.onerror = function () { lista.innerHTML = '<div class="vuoto">Annunci non disponibili al momento.</div>'; };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

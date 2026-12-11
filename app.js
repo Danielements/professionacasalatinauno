@@ -1,0 +1,211 @@
+/* ProfessioneCasa - Smart object vetrina annunci (1080x1920, griglia adattiva 1..8) */
+(function () {
+  "use strict";
+  var C = window.PCCore;
+
+  var DEFAULTS = {
+    dati: "dati/annunci.js",      // file dati generato dal builder o dallo script automatico
+    larghezza: 1080, altezza: 1920,
+    maxPerPagina: 8, maxColonne: 2, bilanciaPagine: true,
+    margine: 30, spaziatura: 22,
+    altezzaHeader: 170, altezzaTimer: 64, altezzaFooter: 280,
+    proporzioneFoto: 0.6,
+    font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
+    coloreSfondo: "#f1f1f2", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
+    coloreScheda: "#ffffff", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
+    raggio: 16,
+    titolo: "I nostri immobili", sottotitolo: "ProfessioneCasa Latina",
+    testoFooter: "Inquadra il QR code e scopri tutti gli annunci",
+    qrUrl: "https://www.example.com/annunci", qrImmagine: "",
+    logo: "logo.png",
+    caratteristiche: C.ORDINE_PREDEFINITO, maxIcone: 5,
+    mostraPrezzo: true, mostraStato: true,
+    contrattiVisibili: "VENDITA,AFFITTO",
+    statiVisibili: "DISPONIBILE,IN TRATTATIVA,VENDUTO,AFFITTATO",
+    secondiPagina: 15, mostraTimer: true,
+    aggiornaMinuti: 10, paginaIniziale: 0
+  };
+
+  var stage = document.getElementById("stage");
+  var cfg, tutti = [], listaPagine = [], pagina = 0, tPagina = null, tTimer = null, inizioPagina = 0;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function bool(v) { return v === true || /^(SI|SÌ|1|TRUE|ON|YES)$/i.test(String(v)); }
+
+  function applica(obj) {
+    if (!obj) return;
+    Object.keys(obj).forEach(function (k) {
+      if (!(k in DEFAULTS) || obj[k] == null || obj[k] === "") return;
+      var d = DEFAULTS[k], v = obj[k];
+      cfg[k] = typeof d === "number" ? (isNaN(parseFloat(v)) ? d : parseFloat(v)) : typeof d === "boolean" ? bool(v) : String(v);
+    });
+  }
+
+  /* Campi personalizzati Fluidnext: DA CONFERMARE con Tecnovision come arrivano.
+     Gestiti: parametri URL, oggetto globale, postMessage {pcConfig}. */
+  function leggiConfig() {
+    cfg = Object.assign({}, DEFAULTS);
+    applica(window.PC_CONFIG);
+    applica(window.FLUID_CUSTOM_FIELDS || window.customFields);
+    var qs = {}; new URLSearchParams(location.search).forEach(function (v, k) { qs[k] = v; });
+    applica(qs);
+  }
+
+  /* ---------------- layout ---------------- */
+  function stile() {
+    var p = function (k, v) { stage.style.setProperty(k, v); };
+    p("--W", cfg.larghezza); p("--H", cfg.altezza); p("--m", cfg.margine); p("--gap", cfg.spaziatura);
+    p("--hh", cfg.altezzaHeader); p("--fh", cfg.altezzaFooter); p("--th", cfg.altezzaTimer);
+    p("--pf", cfg.proporzioneFoto); p("--r", cfg.raggio); p("--font", cfg.font);
+    p("--sfondo", cfg.coloreSfondo); p("--primario", cfg.colorePrimario); p("--secondario", cfg.coloreSecondario);
+    p("--scheda", cfg.coloreScheda); p("--testo", cfg.coloreTesto); p("--header-testo", cfg.coloreHeaderTesto);
+    adatta();
+  }
+  function adatta() {
+    var s = Math.min(innerWidth / cfg.larghezza, innerHeight / cfg.altezza);
+    stage.style.transform = "translate(" + (innerWidth - cfg.larghezza * s) / 2 + "px," + (innerHeight - cfg.altezza * s) / 2 + "px) scale(" + s + ")";
+  }
+  function areaGriglia() {
+    var timer = cfg.mostraTimer && listaPagine.length > 1 ? cfg.altezzaTimer : 0;
+    return {
+      w: cfg.larghezza - 2 * cfg.margine,
+      h: cfg.altezza - cfg.altezzaHeader - cfg.altezzaFooter - timer - 2 * cfg.margine,
+      timer: timer
+    };
+  }
+
+  function cornice() {
+    var h = document.getElementById("header");
+    h.style.display = cfg.altezzaHeader > 0 ? "" : "none";
+    h.innerHTML = '<div class="h-testi"><h1>' + esc(cfg.titolo) + "</h1>" + (cfg.sottotitolo ? "<p>" + esc(cfg.sottotitolo) + "</p>" : "") + "</div>" +
+      '<div class="h-conta" id="conta"></div>';
+    var f = document.getElementById("footer");
+    f.style.display = cfg.altezzaFooter > 0 ? "" : "none";
+    var qr = "";
+    if (cfg.qrImmagine) qr = '<img src="' + esc(cfg.qrImmagine) + '" alt="QR">';
+    else if (cfg.qrUrl && window.qrcode) { var q = qrcode(0, "M"); q.addData(cfg.qrUrl); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+    f.innerHTML = (cfg.logo ? '<img class="logo" src="' + esc(cfg.logo) + '" alt="ProfessioneCasa">' : "") +
+      '<div class="cta">' + esc(cfg.testoFooter) + '<span class="freccia">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>' +
+      (qr ? '<div class="qr">' + qr + "</div>" : "");
+  }
+
+  /* ---------------- schede ---------------- */
+  function scheda(a, i, w, h, larga) {
+    var orizz = w / h > 1.9;
+    var u = orizz ? Math.min(h / 250, (w * 0.48) / 300) : Math.min(h / 300, w / 480);
+    u = Math.max(0.75, Math.min(u, 2.2));
+    var car = C.caratteristiche(a.campi, cfg.caratteristiche, cfg.maxIcone);
+    var prezzo = cfg.mostraPrezzo ? C.formatPrezzo(a) : "";
+    var stato = cfg.mostraStato ? C.ETICHETTE_STATO[a.stato] || "" : "";
+    var foto = a.foto && a.foto[0] ? a.foto[0] : "";
+    var titolo = a.titolo || [a.campi.TIPOLOGIA, a.contratto === "AFFITTO" ? "in affitto" : "in vendita"].filter(Boolean).join(" ") || "Immobile";
+    var luogo = a.indirizzo || [a.campi.COMUNE, a.campi.ZONA].filter(Boolean).join(" · ");
+    return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 90 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
+      '<div class="foto" style="background-image:url(\'' + encodeURI(foto) + '\')">' +
+        '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
+        (stato ? '<span class="nastro">' + esc(stato) + "</span>" : "") +
+        (a.campi.CLASSE_ENERGETICA ? '<span class="classe c-' + esc(a.campi.CLASSE_ENERGETICA.charAt(0)) + '">' + esc(a.campi.CLASSE_ENERGETICA) + "</span>" : "") +
+        (prezzo && !orizz ? '<div class="prezzo">' + esc(prezzo) + "</div>" : "") +
+      "</div>" +
+      '<div class="corpo">' +
+        (prezzo && orizz ? '<div class="prezzo-o">' + esc(prezzo) + "</div>" : "") +
+        '<div class="titolo">' + esc(titolo) + "</div>" +
+        (luogo ? '<div class="luogo">' + C.ICONE.PIN + "<span>" + esc(luogo) + "</span></div>" : "") +
+        '<div class="icone">' + car.map(function (x) { return '<span class="icona">' + x.icona + esc(x.testo) + "</span>"; }).join("") + "</div>" +
+      "</div></article>";
+  }
+
+  function mostraPagina(p) {
+    var g = document.getElementById("griglia");
+    var items = listaPagine[p] || [];
+    var area = areaGriglia();
+    stage.style.setProperty("--tm", area.timer);
+    if (!items.length) { g.innerHTML = '<div class="msg">Nessun annuncio disponibile</div>'; aggiornaConta(); return; }
+    var gr = C.griglia(items.length, cfg.maxColonne);
+    g.style.gridTemplateColumns = "repeat(" + gr.colonne + ",1fr)";
+    g.style.gridTemplateRows = "repeat(" + gr.righe + ",1fr)";
+    var cw = (area.w - (gr.colonne - 1) * cfg.spaziatura) / gr.colonne;
+    var ch = (area.h - (gr.righe - 1) * cfg.spaziatura) / gr.righe;
+    g.innerHTML = items.map(function (a, i) {
+      var larga = gr.ultimaLarga && i === items.length - 1;
+      return scheda(a, i, larga ? area.w : cw, ch, larga);
+    }).join("");
+    aggiornaConta();
+    avviaTimer();
+  }
+
+  function aggiornaConta() {
+    var n = listaPagine.length, el = document.getElementById("conta");
+    if (el) el.innerHTML = n > 1 ? "<b>" + (pagina + 1) + "</b>/" + n : "";
+    var t = document.getElementById("timer");
+    t.style.display = cfg.mostraTimer && n > 1 ? "" : "none";
+    if (n > 1) t.querySelector(".pallini").innerHTML = listaPagine.map(function (_, k) { return "<i" + (k === pagina ? ' class="on"' : "") + "></i>"; }).join("");
+  }
+
+  /* timer visibile: barra che si riempie + secondi mancanti */
+  function avviaTimer() {
+    clearInterval(tTimer);
+    if (listaPagine.length < 2) return;
+    inizioPagina = Date.now();
+    var t = document.getElementById("timer"), barra = t.querySelector(".barra i"), sec = t.querySelector(".sec");
+    barra.style.transition = "none"; barra.style.width = "0%";
+    void barra.offsetWidth;
+    barra.style.transition = "width " + cfg.secondiPagina + "s linear"; barra.style.width = "100%";
+    var tick = function () {
+      var r = Math.max(0, Math.ceil(cfg.secondiPagina - (Date.now() - inizioPagina) / 1000));
+      sec.textContent = r;
+    };
+    tick(); tTimer = setInterval(tick, 250);
+  }
+
+  function avviaRotazione() {
+    clearInterval(tPagina);
+    if (listaPagine.length < 2) return;
+    tPagina = setInterval(function () {
+      var g = document.getElementById("griglia");
+      g.classList.add("uscita");
+      setTimeout(function () { pagina = (pagina + 1) % listaPagine.length; mostraPagina(pagina); g.classList.remove("uscita"); }, 600);
+    }, cfg.secondiPagina * 1000);
+  }
+
+  /* ---------------- dati ---------------- */
+  function filtra(lista) {
+    var cv = cfg.contrattiVisibili.toUpperCase().split(","), sv = cfg.statiVisibili.toUpperCase().split(",").map(function (s) { return s.trim(); });
+    return lista.filter(function (a) { return a.attivo !== false && a.schermo !== false && cv.indexOf(a.contratto) >= 0 && sv.indexOf(a.stato) >= 0; });
+  }
+  function usaDati(d) {
+    tutti = filtra((d && d.annunci) || []);
+    listaPagine = C.pagine(tutti, Math.max(1, cfg.maxPerPagina), cfg.bilanciaPagine);
+    tutti.forEach(function (a) { if (a.foto && a.foto[0]) (new Image()).src = a.foto[0]; });
+    if (pagina >= listaPagine.length) pagina = 0;
+    mostraPagina(pagina);
+    avviaRotazione();
+  }
+  // Caricamento con <script>: funziona anche da file:// e da un altro server (nessun CORS richiesto)
+  function caricaDati() {
+    var s = document.createElement("script");
+    s.src = cfg.dati + (cfg.dati.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
+    s.onload = function () { usaDati(window.PC_DATI); s.remove(); };
+    s.onerror = function () { s.remove(); if (!tutti.length) document.getElementById("griglia").innerHTML = '<div class="msg">Dati annunci non raggiungibili<br><small>' + esc(cfg.dati) + "</small></div>"; };
+    document.head.appendChild(s);
+  }
+
+  leggiConfig();
+  pagina = cfg.paginaIniziale | 0;
+  stile(); cornice();
+  addEventListener("resize", adatta);
+  if (window.PC_DATI) usaDati(window.PC_DATI); else caricaDati();
+  if (cfg.aggiornaMinuti > 0) setInterval(caricaDati, cfg.aggiornaMinuti * 60000);
+
+  // Anteprima dal builder: postMessage({pcConfig, pcDati})
+  addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (ev.source !== window.parent || !d || (!d.pcConfig && !d.pcDati)) return; // solo dalla pagina che incorpora lo smart object
+    if (d.pcConfig) applica(d.pcConfig);
+    if (d.pcDati) window.PC_DATI = d.pcDati;
+    stile(); cornice();
+    pagina = 0;
+    usaDati(window.PC_DATI);
+  });
+})();
