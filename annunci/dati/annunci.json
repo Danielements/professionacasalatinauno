@@ -1,15 +1,24 @@
 {
   "versione": 1,
-  "generato": "2026-12-12T10:20:40.400Z",
+  "generato": "2026-12-12T10:25:01.840Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43-83",
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Strada Migliara 43, 83",
-      "titolo": "",
-      "descrizione": "",
-      "campi": {},
+      "titolo": "LATINA - Zona semicentrale - Via dei Cappuccini, 60",
+      "descrizione": "Trilocale al rialzato: soggiorno, cucina, balcone, due camere e un bagno.",
+      "campi": {
+        "STANZE": "3",
+        "TIPOLOGIA": "Appartamento",
+        "CAMERE": "2",
+        "BAGNI": "1",
+        "BALCONE": "1",
+        "STATO": "Disponibile",
+        "PREZZO": "80000",
+        "CLASSE_ENERGETICA": "G"
+      },
       "foto": [
         "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/1.jpg",
         "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/2.jpg",
@@ -21,7 +30,7 @@
         "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/8.jpg"
       ],
       "origine": "VENDITA/DA VENDERE/Latina - Strada Migliara 43, 83",
-      "fileTesto": ""
+      "fileTesto": "Descrizione Latina - Strada Migliara 43, 83.txt"
     },
     {
       "id": "vendita-da-vendere-latina-via-gelasio-caetani-10",
