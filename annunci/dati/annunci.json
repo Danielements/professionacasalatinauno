@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-11T19:05:01.669Z",
+  "generato": "2026-12-12T10:00:02.305Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-via-gelasio-caetani-10",
@@ -101,6 +101,21 @@
       ],
       "origine": "VENDITA/DA VENDERE/Latina - Via Virgilio, 31_bis",
       "fileTesto": "Descrizione Latina - Via Virgilio, 31.txt"
+    },
+    {
+      "id": "vendita-da-vendere-latina-via-dei-cappuccini-60",
+      "contratto": "VENDITA",
+      "stato": "DISPONIBILE",
+      "indirizzo": "Latina -Via dei Cappuccini, 60",
+      "titolo": "",
+      "descrizione": "",
+      "campi": {},
+      "foto": [
+        "dati/foto/vendita-da-vendere-latina-via-dei-cappuccini-60/1.jpg",
+        "dati/foto/vendita-da-vendere-latina-via-dei-cappuccini-60/2.jpg"
+      ],
+      "origine": "VENDITA/DA VENDERE/Latina -Via dei Cappuccini, 60",
+      "fileTesto": ""
     }
   ]
 }
