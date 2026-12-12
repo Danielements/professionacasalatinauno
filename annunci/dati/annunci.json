@@ -1,20 +1,21 @@
 {
   "versione": 1,
-  "generato": "2026-12-12T10:25:01.840Z",
+  "generato": "2026-12-12T10:30:01.447Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43-83",
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Strada Migliara 43, 83",
-      "titolo": "LATINA - Zona semicentrale - Via dei Cappuccini, 60",
-      "descrizione": "Trilocale al rialzato: soggiorno, cucina, balcone, due camere e un bagno.",
+      "titolo": "LATINA - Borgo San Michele - Strada Migliara 43, 83",
+      "descrizione": "Trilocale al rialzato con giardino: soggiorno, cucina, balcone, due camere e un bagno.",
       "campi": {
         "STANZE": "3",
         "TIPOLOGIA": "Appartamento",
         "CAMERE": "2",
         "BAGNI": "1",
         "BALCONE": "1",
+        "GIARDINO": "SI",
         "STATO": "Disponibile",
         "PREZZO": "80000",
         "CLASSE_ENERGETICA": "G"
@@ -137,7 +138,7 @@
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina -Via dei Cappuccini, 60",
-      "titolo": "LATINA - Zona semicentrale - Via dei Cappuccini, 60",
+      "titolo": "LATINA - Zona Piccarello - Via dei Cappuccini, 60",
       "descrizione": "Trilocale al rialzato: soggiorno, cucina, balcone, due camere e un bagno.",
       "campi": {
         "STANZE": "3",
