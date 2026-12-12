@@ -1,7 +1,28 @@
 {
   "versione": 1,
-  "generato": "2026-12-12T10:15:01.351Z",
+  "generato": "2026-12-12T10:20:40.400Z",
   "annunci": [
+    {
+      "id": "vendita-da-vendere-latina-strada-migliara-43-83",
+      "contratto": "VENDITA",
+      "stato": "DISPONIBILE",
+      "indirizzo": "Latina - Strada Migliara 43, 83",
+      "titolo": "",
+      "descrizione": "",
+      "campi": {},
+      "foto": [
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/1.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/2.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/3.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/4.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/5.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/6.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/7.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/8.jpg"
+      ],
+      "origine": "VENDITA/DA VENDERE/Latina - Strada Migliara 43, 83",
+      "fileTesto": ""
+    },
     {
       "id": "vendita-da-vendere-latina-via-gelasio-caetani-10",
       "contratto": "VENDITA",
@@ -108,18 +129,15 @@
       "stato": "DISPONIBILE",
       "indirizzo": "Latina -Via dei Cappuccini, 60",
       "titolo": "LATINA - Zona semicentrale - Via dei Cappuccini, 60",
-      "descrizione": "TRILOCALE\nIn zona centrale, a pochi passi da Piazza del Popolo, proponiamo in vendita un luminoso trilocale al terzo piano di un palazzo signorile. L'appartamento è composto da ingresso, soggiorno con angolo cottura, due camere da letto e bagno finestrato. Completano la proprietà un terrazzo abitabile e una cantina.",
+      "descrizione": "Trilocale al rialzato: soggiorno, cucina, balcone, due camere e un bagno.",
       "campi": {
-        "TIPOLOGIA": "Appartamento",
         "STANZE": "3",
+        "TIPOLOGIA": "Appartamento",
         "CAMERE": "2",
         "BAGNI": "1",
-        "PIANO": "3",
-        "CANTINA": "SI",
-        "TERRAZZO": "SI",
+        "BALCONE": "1",
         "STATO": "Disponibile",
         "PREZZO": "80000",
-        "BALCONE": "1",
         "CLASSE_ENERGETICA": "G"
       },
       "foto": [
