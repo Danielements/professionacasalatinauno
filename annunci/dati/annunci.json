@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-12T10:10:01.921Z",
+  "generato": "2026-12-12T10:15:01.351Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-via-gelasio-caetani-10",
@@ -107,17 +107,19 @@
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina -Via dei Cappuccini, 60",
-      "titolo": "Tipologia: appartamento",
-      "descrizione": "ZONA: PICCARELLO\nCLASSE ENERGETICA G\nEURO 80.000,00\nDUE CAMERE + CANTINA\nDOVE SIAMO\nIn zona semicentrale, a poca distanza dal Tribunale della città.\nA CHI CI RIVOLGIAMO\nLa soluzione proposta è ideale per un nucleo familiare di max 4 persone che hanno necessità di rimanere vicino al centro della città sfruttando i prezzi più competitivi di una zona storicamente più \"popolare\".\nCARATTERISTICHE\nL'appartamento, di circa 85 mq, si trova al quarto piano di una palazzina servita da ascensore. Attualmente è così suddiviso: salotto, cucina abitabile, tre camere da letto di cui una matrimoniale e due bagni. La pianta permette una gestione funzionale degli spazi e ogni eventuale modifica senza interventi strutturali complessi.\nLa proprietà è completata da una comoda cantina al piano seminterrato.\nSERVIZI IN ZONA\nLa zona offre i principali servizi, scuole, università ed esercizi commerciali, tutti raggiungibili comodamente a piedi.\nTEMPI DI CONSEGNA\nL'immobile proposto è libero da subito, pronto per essere abitato o messo a reddito.\nDISPONIBILITA' PER APPUNTAMENTI\nPer ulteriori informazioni o per prenotare una visita, contattate la nostra agenzia.",
+      "titolo": "LATINA - Zona semicentrale - Via dei Cappuccini, 60",
+      "descrizione": "TRILOCALE\nIn zona centrale, a pochi passi da Piazza del Popolo, proponiamo in vendita un luminoso trilocale al terzo piano di un palazzo signorile. L'appartamento è composto da ingresso, soggiorno con angolo cottura, due camere da letto e bagno finestrato. Completano la proprietà un terrazzo abitabile e una cantina.",
       "campi": {
-        "PREZZO": "80000",
-        "MQ": "85",
         "TIPOLOGIA": "Appartamento",
+        "STANZE": "3",
         "CAMERE": "2",
-        "BAGNI": "2",
-        "PIANO": "4",
-        "ASCENSORE": "SI",
+        "BAGNI": "1",
+        "PIANO": "3",
         "CANTINA": "SI",
+        "TERRAZZO": "SI",
+        "STATO": "Disponibile",
+        "PREZZO": "80000",
+        "BALCONE": "1",
         "CLASSE_ENERGETICA": "G"
       },
       "foto": [
