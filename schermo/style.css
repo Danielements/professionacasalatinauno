@@ -49,6 +49,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 .slide.on { opacity: 1; z-index: 0; }
 .slide.out { opacity: 0; }
 .pan .slide.on, .pan .slide.out { animation: pan var(--sfd, 6.6s) ease-in-out forwards; }
+.statico .slide { animation: none !important; background-position: center; }
 .pan .slide.sola { animation: pan var(--sfs, 7.5s) ease-in-out infinite alternate; }
 @keyframes pan { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .scheda.orizz { flex-direction: row; }
@@ -112,8 +113,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 .descr { flex: 0 1 auto; min-height: 0; font-size: calc(var(--u) * 15px); line-height: 1.45; color: #555; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .corpo > :not(.descr) { flex: none; }
 .icone { /* tutte su una riga, piccole */
-  --ki: 1; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
-  gap: calc(var(--u) * var(--ki) * 10px); overflow: hidden;
+  --ki: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+  gap: calc(var(--u) * 6px) calc(var(--u) * var(--ki) * 14px); overflow: hidden;
   margin-top: calc(var(--u) * 2px); border-top: 1px solid #ececec; padding-top: calc(var(--u) * 9px);
 }
 .icona { flex: 0 1 auto; display: flex; align-items: center; gap: calc(var(--u) * var(--ki) * 4px); min-width: 0; font-size: calc(var(--u) * var(--ki) * 12.5px); font-weight: 600; white-space: nowrap; }

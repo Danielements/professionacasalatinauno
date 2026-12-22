@@ -235,7 +235,7 @@
     BAGNO: "BAGNI", CAMERA: "CAMERE", CAMERE_DA_LETTO: "CAMERE",
     POSTO_AUTO: "POSTI_AUTO", POSTI_MACCHINA: "POSTI_AUTO", POSTO_MACCHINA: "POSTI_AUTO", PARCHEGGIO: "POSTI_AUTO",
     GARAGE: "BOX", BOX_AUTO: "BOX", BALCONI: "BALCONE", TERRAZZI: "TERRAZZO", CANTINE: "CANTINA", TIPO: "TIPOLOGIA", CLASSE: "CLASSE_ENERGETICA", APE: "CLASSE_ENERGETICA",
-    CITTA: "COMUNE", QUARTIERE: "ZONA", RIFERIMENTO: "RIF", INDIRIZZO: "INDIRIZZO"
+    VISUALIZZAZIONE: "LAYOUT", MODALITA: "LAYOUT", FOTO: "LAYOUT", CITTA: "COMUNE", QUARTIERE: "ZONA", RIFERIMENTO: "RIF", INDIRIZZO: "INDIRIZZO"
   };
   var NUMERI = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, doppio: 2, doppi: 2, tripli: 3 };
   var TIPI = [
@@ -279,7 +279,10 @@
     var tag = {}, m;
     RE_TAG.lastIndex = 0;
     while ((m = RE_TAG.exec(t))) tag[chiaveTag(m[1])] = m[2].trim();
-    var libero = t.replace(RE_TAG, " ").replace(/[ \t]+/g, " ");
+    // etichetta senza valore [STATICO] / [DINAMICO]: layout della scheda sullo schermo
+    var RE_LAYOUT = /\[\s*(statico|dinamico)\s*\]/i;
+    m = t.match(RE_LAYOUT); if (m && !tag.LAYOUT) tag.LAYOUT = m[1].toUpperCase();
+    var libero = t.replace(RE_TAG, " ").replace(new RegExp(RE_LAYOUT.source, "gi"), " ").replace(/[ \t]+/g, " ");
     var l = libero.toLowerCase();
     var auto = {};
     function set(k, v) { if (v !== undefined && v !== null && v !== "" && !(k in auto)) auto[k] = String(v); }
@@ -355,8 +358,8 @@
     STANZE: S + '<path d="M3 3h18v18H3z"/><path d="M3 12h7v9M10 3v5M14 12h7M14 12v4M10 15v1"/></svg>',
     CAMERE: S + '<path d="M2 18V7M22 18v-5a3 3 0 0 0-3-3H10v8"/><path d="M2 14h20"/><circle cx="6" cy="10.5" r="2"/></svg>',
     BAGNI: S + '<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 19l-1 2M17 19l1 2"/></svg>',
-    POSTI_AUTO: S + '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M5 11h14"/></svg>',
-    BOX: S + '<path d="M3 10l9-6 9 6v11H3z"/><path d="M7 21v-8h10v8M7 16h10"/></svg>',
+    POSTI_AUTO: S + '<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/></svg>', // cartello P
+    BOX: S + '<path d="M5 17H3v-5l2.2-5h13.6L21 12v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/></svg>', // garage: auto
     PIANO: S + '<path d="M3 21h5v-5h5v-5h5V6h3"/></svg>',
     ASCENSORE: S + '<rect x="5" y="2" width="14" height="20" rx="1.5"/><path d="M9 9l3-3 3 3M9 15l3 3 3-3"/></svg>',
     TERRAZZO: S + '<path d="M3 11h18M5 11v8M9 11v8M15 11v8M19 11v8M3 19h18"/><path d="M8 7a4 4 0 0 1 8 0"/></svg>',
@@ -364,7 +367,7 @@
     GIARDINO: S + '<path d="M12 22v-7"/><path d="M12 15a5 5 0 0 1-5-5 5 5 0 0 1 5-7 5 5 0 0 1 5 7 5 5 0 0 1-5 5z"/><path d="M5 22h14"/></svg>',
     PISCINA: S + '<path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M8 15V5a2 2 0 0 1 4 0M16 15V5a2 2 0 0 0-4 0M8 9h8"/></svg>',
     ARREDATO: S + '<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 18v2M19 18v2"/></svg>',
-    CANTINA: S + '<path d="M3 21V9l9-6 9 6v12"/><path d="M8 21v-7h8v7M8 17.5h8"/><path d="M12 3v3"/></svg>',
+    CANTINA: S + '<path d="M7 3h10c1.8 3 1.8 15 0 18H7C5.2 18 5.2 6 7 3z"/><path d="M5.8 8h12.4M5.8 16h12.4M12 3v18"/></svg>', // botte
     PIN: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
   };
   var plur = function (s, p) { return function (v) { return v + " " + (+v === 1 ? s : p); }; };
@@ -373,19 +376,20 @@
     STANZE: { tipo: "num", testo: plur("locale", "locali") },
     CAMERE: { tipo: "num", testo: plur("camera", "camere") },
     BAGNI: { tipo: "num", testo: plur("bagno", "bagni") },
-    POSTI_AUTO: { tipo: "num", testo: function (v) { return +v === 1 ? "Posto auto" : v + " posti auto"; } },
-    BOX: { tipo: "num", testo: function (v) { return +v === 1 ? "Box" : v + " box"; } },
+    POSTI_AUTO: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n === 1 ? "Posto auto" : n + " posti auto"; } },
+    BOX: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n === 1 ? "Garage" : n + " garage"; } },
     PIANO: { tipo: "txt", testo: function (v) { return /^(T|PT|0|terra)$/i.test(v) ? "Piano terra" : /^R$/i.test(v) ? "Rialzato" : /attico/i.test(v) ? "Attico" : "Piano " + v; } },
     ASCENSORE: { tipo: "sino", testo: function (v) { return valoreSi(v) ? "Ascensore" : "No ascensore"; } },
-    TERRAZZO: { tipo: "siN", testo: function (v) { return +v > 1 ? v + " terrazzi" : "Terrazzo"; } },
-    BALCONE: { tipo: "siN", testo: function (v) { return +v > 1 ? v + " balconi" : "Balcone"; } },
+    TERRAZZO: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n + (n === 1 ? " terrazzo" : " terrazzi"); } }, // sempre col numero (SI = 1)
+    BALCONE: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n + (n === 1 ? " balcone" : " balconi"); } },
     CANTINA: { tipo: "si", testo: function () { return "Cantina"; } },
     GIARDINO: { tipo: "si", testo: function () { return "Giardino"; } },
     PISCINA: { tipo: "si", testo: function () { return "Piscina"; } },
     ARREDATO: { tipo: "si", testo: function () { return "Arredato"; } }
   };
   // Le voci con "/" sono raggruppate in un'unica icona (es. "Terrazzo e balcone", "Cantina · Box")
-  var ORDINE_PREDEFINITO = "PIANO,ASCENSORE,STANZE,BAGNI,TERRAZZO/BALCONE,CANTINA/POSTI_AUTO/BOX";
+  // Ordine richiesto 22/12: Locali, Superficie, Bagni, Piano, Balcone/Terrazzo, poi Cantina, Posto auto, Garage, Ascensore
+  var ORDINE_PREDEFINITO = "STANZE,MQ,BAGNI,PIANO,BALCONE/TERRAZZO,CANTINA,POSTI_AUTO,BOX,ASCENSORE";
   function valoreSi(v) { return /^(SI|SÌ|S|1|TRUE|X|YES)$/i.test(String(v).trim()); }
   function voce(campi, k) {
     var d = CARATTERISTICHE[k], v = campi && campi[k];

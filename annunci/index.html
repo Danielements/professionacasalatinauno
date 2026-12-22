@@ -184,7 +184,7 @@
   }
   function luogo(a) { return a.indirizzo || a.campi.COMUNE || a.titolo || "Immobile"; }
   function tipo(a) {
-    var mq = parseFloat(a.campi.MQ) > 0 ? '<span class="mq">' + esc(a.campi.MQ) + " m²</span>" : "";
+    var mq = ""; // la superficie è già tra le icone
     return '<div class="tipo"><span class="tipologia">' + esc(a.campi.TIPOLOGIA || "Immobile") + "</span>" + mq + "</div>";
   }
   function foto(u) { return "./" + encodeURI(u || ""); }

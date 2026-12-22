@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-15T10:05:01.850Z",
+  "generato": "2026-12-22T16:38:30.520Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43-83",
@@ -20,7 +20,8 @@
         "GIARDINO": "110 mq",
         "STATO": "Disponibile",
         "PREZZO": "219000",
-        "CLASSE_ENERGETICA": "A+"
+        "CLASSE_ENERGETICA": "A+",
+        "LAYOUT": "STATICO"
       },
       "foto": [
         "dati/foto/vendita-da-vendere-latina-strada-migliara-43-83/1.jpg",

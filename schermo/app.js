@@ -20,12 +20,13 @@
     qrUrl: "https://www.professionecasa.it/agenzia/latina-1?contratto=vendita&uso=abitativo&tipologia=casa&pagina=2#page", qrImmagine: "",
     logo: "logo.png",
     skyline: "skyline.svg", opacitaSkyline: 0.14, // sagoma di Latina in trasparenza nella fascia bianca in basso
-    caratteristiche: C.ORDINE_PREDEFINITO, maxIcone: 6, maxDescrizione: 250,
+    caratteristiche: C.ORDINE_PREDEFINITO, maxIcone: 9, maxDescrizione: 250,
     mostraPrezzo: true, mostraStato: true,
     mostraDescrizione: true, righeDescrizione: 0, // 0 = automatico in base allo spazio della scheda
     contrattiVisibili: "VENDITA,AFFITTO",
     statiVisibili: "DISPONIBILE,IN TRATTATIVA,VENDUTO,AFFITTATO",
     secondiPagina: 15, mostraTimer: true,
+    layout: "dinamico", // predefinito; per singolo immobile [STATICO] o [DINAMICO] nel testo
     secondiFoto: 5, fotoPerScheda: 5, fotoCasuali: true, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
     aggiornaMinuti: 10, paginaIniziale: 0
   };
@@ -94,6 +95,9 @@
       (qr ? '<div class="qr">' + qr + "</div>" : "");
   }
 
+  /* layout scheda: statico = prima foto grande e ferma; dinamico = slider con movimento */
+  function statico(a) { return /^STAT/i.test(String((a.campi && a.campi.LAYOUT) || cfg.layout)); }
+
   function urlFoto(u) { return /^(https?:|data:|blob:|\/)/.test(u) ? u : cfg.baseFoto + u; }
 
   /* ---------------- schede ---------------- */
@@ -108,9 +112,10 @@
     var slides = foto.map(function (u, k) { return '<i class="slide' + (k === 0 ? " on" : "") + (foto.length === 1 ? " sola" : "") + '" style="background-image:url(\'' + encodeURI(u) + '\')"></i>'; }).join("");
     // titolo in grassetto: zona e via
     var zona = a.campi.ZONA && (a.indirizzo || "").toLowerCase().indexOf(String(a.campi.ZONA).toLowerCase()) < 0 ? a.campi.ZONA : "";
-    var luogo = [zona, a.indirizzo || a.campi.COMUNE].filter(Boolean).join(" - ") || a.titolo || "Immobile";
+    // ordine: Comune - Zona - Via (es. "Latina - Centro - Via Gelasio Caetani, 10")
+    var base = a.indirizzo || a.campi.COMUNE || "", pz = base.split(" - ");
+    var luogo = (zona ? (pz.length > 1 ? [pz[0], zona].concat(pz.slice(1)) : [a.campi.COMUNE && base.indexOf(a.campi.COMUNE) < 0 ? a.campi.COMUNE : "", zona, base]) : [base]).filter(Boolean).join(" - ") || a.titolo || "Immobile";
     var tipologia = a.campi.TIPOLOGIA || "Immobile";
-    var mq = parseFloat(a.campi.MQ) > 0 ? a.campi.MQ + " m²" : "";
     var compatta = h < 520;
     // descrizione: taglio netto a cfg.maxDescrizione caratteri
     var descr = cfg.mostraDescrizione && a.descrizione && (orizz || h >= 440) ? C.estratto(a.descrizione, cfg.maxDescrizione) : "";
@@ -119,17 +124,25 @@
       var largo = (orizz ? w * 0.48 : w) - 36 * u;
       var rTitolo = Math.min(2, Math.ceil(luogo.length * 22 * u * 0.56 / largo));
       var rDescr = conDescr ? Math.ceil(descr.length * 15 * u * 0.5 / largo) : 0;
-      var icone = car.length ? 22 * u + 10 * u : 0; // icone tutte su una riga
+      var icone = car.length ? righeIcone(u, largo) * 26 * u + 6 * u : 0;
       var voci = 2 + (rDescr ? 1 : 0) + (icone ? 1 : 0);
       return 34 * u + (voci - 1) * 8 * u + rTitolo * 22 * u * 1.2 + 26 * u + rDescr * 15 * u * 1.45 + icone + (prezzo && orizz ? 40 * u : 0);
     }
+    function righeIcone(u, largo) { // larghezza stimata delle icone (al 80%) -> quante righe servono
+      var tot = car.reduce(function (t, x) { return t + (40 + x.testo.length * 6.6) * u * 0.85; }, 0);
+      return Math.max(1, Math.ceil(tot / largo));
+    }
     var spazio = orizz ? h : h * (1 - cfg.proporzioneFoto);
-    while (u > 0.75 && serve(u, !!descr) > spazio) u -= 0.05;
-    if (descr && serve(u, true) > spazio) descr = ""; // proprio non entra: meglio le icone della descrizione
+    // il testo non scende sotto 0.95: se manca spazio si accorcia la descrizione (righe), non le scritte
+    while (u > 0.95 && serve(u, !!descr) > spazio) u -= 0.05;
     var largoD = (orizz ? w * 0.48 : w) - 36 * u;
     var righeD = cfg.righeDescrizione > 0 ? cfg.righeDescrizione : Math.ceil(descr.length * 15 * u * 0.5 / largoD) + 1;
+    if (descr && serve(u, true) > spazio) {
+      var libere = Math.floor((spazio - serve(u, false) - 8 * u) / (15 * u * 1.45));
+      if (libere >= 2) righeD = Math.min(righeD, libere); else descr = ""; // proprio non entra: meglio le icone della descrizione
+    }
     return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 120 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
-      '<div class="foto' + (cfg.panFoto ? " pan" : "") + '">' + slides +
+      '<div class="foto' + (statico(a) ? " statico" : cfg.panFoto ? " pan" : "") + '">' + slides +
         '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
         (stato ? '<span class="nastro">' + esc(stato) + "</span>" : "") +
         (a.campi.CLASSE_ENERGETICA ? '<span class="classe"><span class="ce-et">Classe<br>energetica</span><b>' + esc(a.campi.CLASSE_ENERGETICA) + "</b></span>" : "") +
@@ -138,7 +151,7 @@
       '<div class="corpo">' +
         (prezzo && orizz ? '<div class="prezzo-o">' + esc(prezzo) + "</div>" : "") +
         '<div class="indirizzo">' + esc(luogo) + "</div>" +
-        '<div class="tipo"><span class="tipologia">' + esc(tipologia) + "</span>" + (mq ? '<span class="mq">' + esc(mq) + "</span>" : "") + "</div>" +
+        '<div class="tipo"><span class="tipologia">' + esc(tipologia) + "</span>" + "</div>" +
         (descr ? '<div class="descr" style="-webkit-line-clamp:' + righeD + '">' + esc(descr) + "</div>" : "") +
         (car.length ? '<div class="icone' + (compatta ? " compatta" : "") + '">' + car.map(function (x) { return '<span class="icona' + (x.no ? " no" : "") + '"><i>' + x.icona + "</i><span>" + esc(x.testo) + "</span></span>"; }).join("") + "</div>" : "") +
       "</div></article>";
@@ -169,7 +182,9 @@
   function stringiIcone(g) {
     Array.prototype.forEach.call(g.querySelectorAll(".icone"), function (r) {
       var k = 1;
-      while (r.scrollWidth > r.clientWidth + 1 && k > 0.62) { k -= 0.04; r.style.setProperty("--ki", k.toFixed(2)); }
+      var su = function () { return r.lastElementChild.offsetTop > r.firstElementChild.offsetTop + 2; }; // va a capo?
+      while (su() && k > 0.86) { k -= 0.04; r.style.setProperty("--ki", k.toFixed(2)); }
+      if (su()) r.style.setProperty("--ki", "1"); // non entra comunque in una riga: due righe a grandezza piena
     });
   }
 
@@ -243,7 +258,7 @@
     tutti.forEach(function (a) {
       var f = (a.foto || []).slice(), resto = f.slice(1);
       for (var j = resto.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = resto[j]; resto[j] = resto[r]; resto[r] = t; }
-      a._foto = f.slice(0, 1).concat(cfg.fotoCasuali ? resto : f.slice(1)).slice(0, Math.max(1, cfg.fotoPerScheda));
+      a._foto = f.slice(0, 1).concat(cfg.fotoCasuali ? resto : f.slice(1)).slice(0, statico(a) ? 1 : Math.max(1, cfg.fotoPerScheda));
       a._foto.forEach(function (u) { (new Image()).src = urlFoto(u); });
     });
     if (pagina >= listaPagine.length) pagina = 0;
