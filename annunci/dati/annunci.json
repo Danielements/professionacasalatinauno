@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-22T17:50:01.357Z",
+  "generato": "2026-12-22T18:10:02.187Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -8,16 +8,16 @@
       "stato": "DISPONIBILE",
       "indirizzo": "Borgo San Michele - Strada Migliara 43",
       "titolo": "",
-      "descrizione": "Appartamento posto al piano rialzato di un fabbricato di recente costruzione, composto da soggiorno con camino, cucina, tre camere da letto e due bagni entrambi finestrati. Giardino di circa 100 mq e posto auto al piano sottostrada.",
+      "descrizione": "Piano rialzato in un fabbricato di recente costruzione, composto da soggiorno con camino, cucina, tre camere da letto e due bagni entrambi finestrati. Giardino di circa 100 mq e posto auto al piano sottostrada.",
       "campi": {
         "MQ": "100",
-        "TIPOLOGIA": "Appartamento",
         "CAMERE": "3",
         "BAGNI": "2",
         "POSTI_AUTO": "1",
         "PIANO": "R",
         "GIARDINO": "SI",
         "STATO": "Disponibile",
+        "TIPOLOGIA": "Appartamento",
         "PREZZO": "219000",
         "STANZE": "4",
         "BALCONE": "2",
