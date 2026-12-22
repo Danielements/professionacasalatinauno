@@ -1,13 +1,13 @@
 {
   "versione": 1,
-  "generato": "2026-12-22T16:38:30.520Z",
+  "generato": "2026-12-22T16:50:21.394Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43-83",
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Strada Migliara 43, 83",
-      "titolo": "LATINA - Borgo San Michele - Strada Migliara 43, 83",
+      "titolo": "",
       "descrizione": "Quadrilocale al rialzato con giardino: soggiorno con camino, cucina, terrazzo, due balconi, tre camere, doppi servizi e posto auto coperto. Tripla esposizione",
       "campi": {
         "STANZE": "4",
@@ -15,8 +15,9 @@
         "CAMERE": "3",
         "BAGNI": "2",
         "POSTI_AUTO": "1",
+        "PIANO": "R",
         "TERRAZZO": "SI",
-        "BALCONE": "SI",
+        "BALCONE": "2",
         "GIARDINO": "110 mq",
         "STATO": "Disponibile",
         "PREZZO": "219000",
@@ -41,7 +42,7 @@
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Via Gelasio Caetani, 10",
-      "titolo": "LATINA - Zona Semicentro - Via Gelasio Caetani, 10",
+      "titolo": "",
       "descrizione": "Trilocale al secondo piano senza ascensore: ingresso, soggiorno, cucina, due balconi, due camere, un bagno, ripostiglio e parcheggio condominiale. Tripla esposizione.",
       "campi": {
         "STANZE": "3",
@@ -104,13 +105,14 @@
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina -Via dei Cappuccini, 60",
-      "titolo": "LATINA - Zona Piccarello - Via dei Cappuccini, 60",
+      "titolo": "",
       "descrizione": "Trilocale al rialzato: soggiorno, cucina, balcone, due camere e un bagno.",
       "campi": {
         "STANZE": "3",
         "TIPOLOGIA": "Appartamento",
         "CAMERE": "2",
         "BAGNI": "1",
+        "PIANO": "R",
         "BALCONE": "1",
         "STATO": "Disponibile",
         "PREZZO": "80000",

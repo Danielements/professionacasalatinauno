@@ -319,6 +319,8 @@
     m = l.match(/piano\s+(terra|rialzato|primo|secondo|terzo|quarto|quinto|sesto|settimo|ottavo|nono|decimo|attico|\d+)\b/) ||
         l.match(/\b(primo|secondo|terzo|quarto|quinto|sesto|settimo|ottavo|nono|decimo|\d+\s*[°º])\s*(?:ed\s+ultimo\s+)?piano/);
     if (m) m[1] = m[1].replace(/\s*[°º]$/, "");
+    if (!m && /\b(?:al|piano)\s+rialzato\b|\brialzato\b/.test(l)) m = [0, "rialzato"];
+    if (!m && /\bal\s+piano\s+terra|\bpiano\s+terra\b/.test(l)) m = [0, "terra"];
     if (m) {
       var ORD = { terra: "T", rialzato: "R", primo: 1, secondo: 2, terzo: 3, quarto: 4, quinto: 5, sesto: 6, settimo: 7, ottavo: 8, nono: 9, decimo: 10, attico: "Attico" };
       set("PIANO", ORD[m[1]] !== undefined ? ORD[m[1]] : m[1]);
@@ -327,8 +329,9 @@
     var NO_ASC = /(senza|priv[oa]\s+d[i']|\bno|\bnon(?:\s+\S+){0,3})\s+(?:dell'|di\s+)?ascensore/;
     if (NO_ASC.test(l)) set("ASCENSORE", "NO"); else if (/ascensore/.test(l)) set("ASCENSORE", "SI");
     if (si(/\bcantin[ae]\b/, /(senza|non\s+\S+)\s+cantina/)) set("CANTINA", "SI");
-    if (si(/terrazz/)) set("TERRAZZO", "SI");
-    if (si(/balcon/)) set("BALCONE", "SI");
+    // terrazzi e balconi: col numero se scritto ("due balconi"), altrimenti 1
+    m = l.match(new RegExp(NUM + "\\s*terrazz[oi]")); if (m && num(m[1]) > 0) set("TERRAZZO", String(num(m[1]))); else if (si(/terrazz/)) set("TERRAZZO", "SI");
+    m = l.match(new RegExp(NUM + "\\s*balcon[ei]")); if (m && num(m[1]) > 0) set("BALCONE", String(num(m[1]))); else if (si(/balcon/)) set("BALCONE", "SI");
     if (si(/giardin/)) set("GIARDINO", "SI");
     if (si(/piscina/)) set("PISCINA", "SI");
     if (si(/\barredat/, /(non|senza)\s+arredat/)) set("ARREDATO", "SI");
@@ -338,7 +341,7 @@
     // righe di testo libero
     var righe = libero.split("\n").map(function (r) { return r.trim(); }).filter(Boolean);
     // prima riga con l'indirizzo (es. "Via Roma, 10 - Latina, LT"): non è un titolo, l'indirizzo è già mostrato
-    if (righe.length > 1 && RE_INDIRIZZO.test(righe[0]) && righe[0].length <= 90 && !/[.;]$/.test(righe[0])) righe.shift();
+    if (righe.length > 1 && righe[0].split(/\s+-\s+/).some(function (p) { return RE_INDIRIZZO.test(p); }) && righe[0].length <= 90 && !/[.;]$/.test(righe[0])) righe.shift();
     var titolo = tag.TITOLO || "";
     if (!titolo && righe.length > 1 && righe[0].length <= 70 && !/[.;:]$/.test(righe[0]) && !RE_ETICHETTA.test(righe[0])) titolo = righe[0];
     var descr = tag.DESCRIZIONE || righe.filter(function (r) { return r !== titolo; }).join("\n");
@@ -378,7 +381,7 @@
     BAGNI: { tipo: "num", testo: plur("bagno", "bagni") },
     POSTI_AUTO: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n === 1 ? "Posto auto" : n + " posti auto"; } },
     BOX: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n === 1 ? "Garage" : n + " garage"; } },
-    PIANO: { tipo: "txt", testo: function (v) { return /^(T|PT|0|terra)$/i.test(v) ? "Piano terra" : /^R$/i.test(v) ? "Rialzato" : /attico/i.test(v) ? "Attico" : "Piano " + v; } },
+    PIANO: { tipo: "txt", testo: function (v) { return /^(T|PT|0|terra)$/i.test(v) ? "Piano terra" : /^R$/i.test(v) ? "Piano rialzato" : /attico/i.test(v) ? "Attico" : "Piano " + v; } },
     ASCENSORE: { tipo: "sino", testo: function (v) { return valoreSi(v) ? "Ascensore" : "No ascensore"; } },
     TERRAZZO: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n + (n === 1 ? " terrazzo" : " terrazzi"); } }, // sempre col numero (SI = 1)
     BALCONE: { tipo: "siN", testo: function (v) { var n = parseInt(v, 10) || 1; return n + (n === 1 ? " balcone" : " balconi"); } },
@@ -398,7 +401,7 @@
     if (d.tipo === "num" && !(parseFloat(v) > 0)) return null;
     if (d.tipo === "si" && !valoreSi(v)) return null;
     if (d.tipo === "siN" && !valoreSi(v) && !(parseFloat(v) > 0)) return null;
-    if (d.tipo === "sino" && !valoreSi(v) && !/^(NO|N|0|FALSE)$/i.test(v)) return null;
+    if (d.tipo === "sino" && !valoreSi(v)) return null; // NO = niente icona (richiesta 22/12)
     return { chiave: k, testo: d.testo(v), icona: ICONE[k], no: d.tipo === "sino" && !valoreSi(v) };
   }
   /** Solo le caratteristiche presenti e significative */

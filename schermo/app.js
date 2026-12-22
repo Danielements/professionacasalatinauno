@@ -26,7 +26,8 @@
     contrattiVisibili: "VENDITA,AFFITTO",
     statiVisibili: "DISPONIBILE,IN TRATTATIVA,VENDUTO,AFFITTATO",
     secondiPagina: 15, mostraTimer: true,
-    layout: "dinamico", // predefinito; per singolo immobile [STATICO] o [DINAMICO] nel testo
+    layout: "dinamico", fotoMosaico: 7, miniatureADestraFinoA: 3, // statico: foto 1 in 16:9 + miniature (a destra se poche, sotto se tante)
+    // predefinito; per singolo immobile [STATICO] o [DINAMICO] nel testo
     secondiFoto: 5, fotoPerScheda: 5, fotoCasuali: true, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
     aggiornaMinuti: 10, paginaIniziale: 0
   };
@@ -118,6 +119,7 @@
     var tipologia = a.campi.TIPOLOGIA || "Immobile";
     var compatta = h < 520;
     // descrizione: taglio netto a cfg.maxDescrizione caratteri
+    var fermo = statico(a) && !orizz && foto.length > 0;
     var descr = cfg.mostraDescrizione && a.descrizione && (orizz || h >= 440) ? C.estratto(a.descrizione, cfg.maxDescrizione) : "";
     // dimensiona il testo (u) perché indirizzo, tipologia, descrizione e icone stiano tutti nella scheda
     function serve(u, conDescr) {
@@ -133,6 +135,8 @@
       return Math.max(1, Math.ceil(tot / largo));
     }
     var spazio = orizz ? h : h * (1 - cfg.proporzioneFoto);
+    var mos = fermo ? mosaico(foto, w, h - serve(Math.max(0.95, u - 0.1), !!descr), u) : null;
+    if (mos) spazio = h - mos.h;
     // il testo non scende sotto 0.95: se manca spazio si accorcia la descrizione (righe), non le scritte
     while (u > 0.95 && serve(u, !!descr) > spazio) u -= 0.05;
     var largoD = (orizz ? w * 0.48 : w) - 36 * u;
@@ -142,12 +146,12 @@
       if (libere >= 2) righeD = Math.min(righeD, libere); else descr = ""; // proprio non entra: meglio le icone della descrizione
     }
     return '<article class="scheda' + (orizz ? " orizz" : "") + (stato ? " stato-" + C.slug(a.stato) : "") + '" style="--u:' + u.toFixed(3) + ";animation-delay:" + i * 120 + "ms" + (larga ? ";grid-column:1/-1" : "") + '">' +
-      '<div class="foto' + (statico(a) ? " statico" : cfg.panFoto ? " pan" : "") + '">' + slides +
+      (mos ? mos.apri : '<div class="foto' + (cfg.panFoto ? " pan" : "") + '">' + slides) +
         '<span class="badge ' + (a.contratto === "AFFITTO" ? "affitto" : "vendita") + '">' + (a.contratto === "AFFITTO" ? "Affitto" : "Vendita") + "</span>" +
         (stato ? '<span class="nastro">' + esc(stato) + "</span>" : "") +
         (a.campi.CLASSE_ENERGETICA ? '<span class="classe"><span class="ce-et">Classe<br>energetica</span><b>' + esc(a.campi.CLASSE_ENERGETICA) + "</b></span>" : "") +
         (prezzo && !orizz ? '<div class="prezzo">' + esc(prezzo) + "</div>" : "") +
-      "</div>" +
+      "</div>" + (mos ? mos.chiudi : "") +
       '<div class="corpo">' +
         (prezzo && orizz ? '<div class="prezzo-o">' + esc(prezzo) + "</div>" : "") +
         '<div class="indirizzo">' + esc(luogo) + "</div>" +
@@ -155,6 +159,42 @@
         (descr ? '<div class="descr" style="-webkit-line-clamp:' + righeD + '">' + esc(descr) + "</div>" : "") +
         (car.length ? '<div class="icone' + (compatta ? " compatta" : "") + '">' + car.map(function (x) { return '<span class="icona' + (x.no ? " no" : "") + '"><i>' + x.icona + "</i><span>" + esc(x.testo) + "</span></span>"; }).join("") + "</div>" : "") +
       "</div></article>";
+  }
+
+  /* STATICO: foto 1 in 16:9 + miniature a mosaico.
+     Sotto quando c'è altezza (le miniature riempiono lo spazio libero), altrimenti a destra. */
+  function mcd(a, b) { return b ? mcd(b, a % b) : a; }
+  function mosaico(foto, w, maxH, u) {
+    var g = Math.round(6 * u), mini = foto.slice(1), n = mini.length;
+    var bg = function (x) { return "background-image:url('" + encodeURI(x) + "')"; };
+    var mh = Math.round(w * 9 / 16), L;
+    // quante righe di miniature: quelle che le rendono più vicine al 4:3 riempiendo lo spazio libero
+    var righe = 1, k = n, th = 0, meglio = 1e9;
+    for (var r = 1; r <= Math.min(n, 3); r++) {
+      var kk = Math.ceil(n / r), tw = (w - (kk - 1) * g) / kk, t = Math.min(Math.floor((maxH - mh - g * r) / r), Math.round(tw));
+      var sc = t > 0 ? Math.abs(Math.log((tw / t) / (4 / 3))) : 1e9;
+      if (sc < meglio) { meglio = sc; righe = r; k = kk; th = t; }
+    }
+    if (!n) L = { tipo: "sola", h: Math.min(mh, Math.max(120, Math.round(maxH))) };
+    else if (th >= 70 * u) {
+      // righe bilanciate (es. 5 = 3 + 2): ogni riga riempie tutta la larghezza
+      var conti = [], resti = n;
+      for (var rr = righe; rr > 0; rr--) { var c = Math.ceil(resti / rr); conti.push(c); resti -= c; }
+      var colonne = conti.reduce(function (m, c) { return m % c ? m * c / mcd(m, c) : m; }, 1), span = [];
+      conti.forEach(function (c) { for (var q = 0; q < c; q++) span.push(colonne / c); });
+      L = { tipo: "sotto", span: span, h: mh + righe * (th + g), stile: "grid-template-columns:repeat(" + colonne + ",1fr);grid-template-rows:" + mh + "px repeat(" + righe + "," + th + "px)" };
+    }
+    else { // a destra: foto 1 a sinistra in 16:9, miniature in colonna (2 colonne se sono tante)
+      var col = n > 4 ? 2 : 1, q = col === 2 ? 0.66 : 0.75, mw;
+      do { mw = Math.round((w - g) * q); q -= 0.03; } while (mw * 9 / 16 > maxH && q > 0.55);
+      L = { tipo: "dx", span: mini.map(function (_, j) { return col === 2 && n % 2 && j === n - 1 ? 2 : 1; }), h: Math.round(mw * 9 / 16), stile: "grid-template-columns:" + mw + "px" + (col === 2 ? " 1fr" : "") + " 1fr;grid-template-rows:repeat(" + Math.ceil(n / col) + ",1fr)" };
+    }
+    if (L.tipo === "sola") L.stile = "grid-template-columns:1fr;grid-template-rows:" + L.h + "px";
+    return {
+      h: L.h,
+      apri: '<div class="mosaico ' + L.tipo + '" style="height:' + L.h + "px;gap:" + g + "px;" + L.stile + '"><div class="foto principale" style="' + bg(foto[0]) + '">',
+      chiudi: mini.map(function (x, j) { var sp = L.span && L.span[j] > 1 ? ";grid-column:span " + L.span[j] : ""; return '<i style="' + bg(x) + sp + '"></i>'; }).join("") + "</div>"
+    };
   }
 
   function mostraPagina(p) {
@@ -258,7 +298,8 @@
     tutti.forEach(function (a) {
       var f = (a.foto || []).slice(), resto = f.slice(1);
       for (var j = resto.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = resto[j]; resto[j] = resto[r]; resto[r] = t; }
-      a._foto = f.slice(0, 1).concat(cfg.fotoCasuali ? resto : f.slice(1)).slice(0, statico(a) ? 1 : Math.max(1, cfg.fotoPerScheda));
+      a._foto = f.slice(0, 1).concat(cfg.fotoCasuali ? resto : f.slice(1)).slice(0, Math.max(1, cfg.fotoPerScheda));
+      if (statico(a)) a._foto = f.slice(0, Math.max(1, cfg.fotoMosaico)); // statico: ordine originale, 1 per prima
       a._foto.forEach(function (u) { (new Image()).src = urlFoto(u); });
     });
     if (pagina >= listaPagine.length) pagina = 0;

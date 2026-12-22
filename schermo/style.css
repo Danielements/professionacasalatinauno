@@ -49,7 +49,6 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 .slide.on { opacity: 1; z-index: 0; }
 .slide.out { opacity: 0; }
 .pan .slide.on, .pan .slide.out { animation: pan var(--sfd, 6.6s) ease-in-out forwards; }
-.statico .slide { animation: none !important; background-position: center; }
 .pan .slide.sola { animation: pan var(--sfs, 7.5s) ease-in-out infinite alternate; }
 @keyframes pan { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .scheda.orizz { flex-direction: row; }
@@ -155,3 +154,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 #footer .freccia svg { width: 100%; height: 100%; }
 #footer .qr { flex: none; width: calc(var(--fh) * .76px); height: calc(var(--fh) * .76px); padding: 10px; border: 3px solid var(--primario); border-radius: 12px; background: #fff; }
 #footer .qr svg, #footer .qr img { width: 100%; height: 100%; display: block; }
+
+/* ---------- STATICO: foto 1 in 16:9 + miniature a mosaico ---------- */
+.mosaico { flex: none; display: grid; background: var(--scheda); overflow: hidden; }
+.mosaico .principale { min-height: 0; flex: none; background: #d9d9db center/cover no-repeat; }
+.mosaico.dx .principale { grid-row: 1 / -1; }
+.mosaico.sotto .principale { grid-column: 1 / -1; }
+.mosaico > i { display: block; min-height: 0; background: #d9d9db center/cover no-repeat; }
+.mosaico.dx > i:first-of-type { border-top-right-radius: 0; }
+.stato-venduto .mosaico, .stato-affittato .mosaico { filter: grayscale(.35); }
+.mosaico.dx .prezzo { font-size: calc(var(--u) * 24px); }
