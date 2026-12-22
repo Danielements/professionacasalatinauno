@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-22T17:10:01.973Z",
+  "generato": "2026-12-22T17:50:01.357Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -8,17 +8,23 @@
       "stato": "DISPONIBILE",
       "indirizzo": "Borgo San Michele - Strada Migliara 43",
       "titolo": "",
-      "descrizione": "Appartamento con tre camere da letto,",
+      "descrizione": "Appartamento posto al piano rialzato di un fabbricato di recente costruzione, composto da soggiorno con camino, cucina, tre camere da letto e due bagni entrambi finestrati. Giardino di circa 100 mq e posto auto al piano sottostrada.",
       "campi": {
+        "MQ": "100",
         "TIPOLOGIA": "Appartamento",
         "CAMERE": "3",
+        "BAGNI": "2",
+        "POSTI_AUTO": "1",
+        "PIANO": "R",
+        "GIARDINO": "SI",
         "STATO": "Disponibile",
         "PREZZO": "219000",
         "STANZE": "4",
-        "BAGNI": "2",
-        "GIARDINO": "110 mq",
-        "CLASSE_ENERGETICA": "A+",
-        "LAYOUT": "STATICO"
+        "BALCONE": "2",
+        "CANTINA": "NO",
+        "PISCINA": "NO",
+        "CLASSE_ENERGETICA": "E",
+        "LAYOUT": "DINAMICO"
       },
       "foto": [
         "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/1.jpg",
@@ -30,7 +36,7 @@
         "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/7.jpg",
         "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/8.jpg"
       ],
-      "origine": "VENDITA/DA VENDERE/Borgo San Michele - strada MIgliara 43",
+      "origine": "VENDITA/DA VENDERE/Borgo San Michele - strada Migliara 43",
       "fileTesto": "Descrizione Latina - Strada Migliara 43, 83.txt"
     },
     {
