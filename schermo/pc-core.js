@@ -43,7 +43,8 @@
 
   /** "FOTO VIA APPIA 12" -> "Via Appia 12" */
   function indirizzoDaCartella(nome) {
-    var s = String(nome).replace(/^\s*foto\s*[-_:]*\s*/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+    // via i caratteri "privati" U+F000-U+F0FF (spazi/punti finali convertiti da SMB/Mac) e gli spazi in fondo
+    var s = String(nome).replace(/[\uF000-\uF0FF]/g, " ").replace(/^\s*foto\s*[-_:]*\s*/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
     return s.toLowerCase().replace(/(^|[\s'’(\/-])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); })
       .replace(/\b(Di|De|Del|Della|Dei|Degli|Delle|Da|Dal|E|In|A)\b(?!\s*\d)/g, function (w) { return w.toLowerCase(); })
       .replace(/^(\p{L})/u, function (c) { return c.toUpperCase(); });
@@ -452,6 +453,99 @@
     return out;
   }
 
+  /* ================================================================ *
+   *  SCADENZA E PAGINE DELLO SCHERMO
+   * ================================================================ */
+  /** "31/01/2027" oppure "2027-01-31" -> "2027-01-31"; "" se non è una data valida */
+  function dataScadenza(v) {
+    var s = String(v == null ? "" : v).trim(), g, m, a, r = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+    if (r) { g = +r[1]; m = +r[2]; a = +r[3]; }
+    else { r = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (!r) return ""; a = +r[1]; m = +r[2]; g = +r[3]; }
+    var d = new Date(a, m - 1, g);
+    if (d.getFullYear() !== a || d.getMonth() !== m - 1 || d.getDate() !== g) return "";
+    return a + "-" + (m < 10 ? "0" : "") + m + "-" + (g < 10 ? "0" : "") + g;
+  }
+  /** l'annuncio resta visibile per tutto il giorno indicato e sparisce dal giorno dopo */
+  function scaduto(v, adesso) {
+    var s = dataScadenza(v); if (!s) return false;
+    var o = adesso || new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; };
+    return s < o.getFullYear() + "-" + z(o.getMonth() + 1) + "-" + z(o.getDate());
+  }
+  /** data di inizio nel futuro: l'annuncio non è ancora online */
+  function programmato(v, adesso) {
+    var s = dataScadenza(v), o = adesso || new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; };
+    return !!s && s > o.getFullYear() + "-" + z(o.getMonth() + 1) + "-" + z(o.getDate());
+  }
+  /**
+   * Pagine personalizzate -> [{secondi, annunci: [id...], scelti: n}]
+   * conf: {attive, pagine: [{secondi, posti, riempi, annunci: [origine...]}]}; annunci: [{id, origine}] già senza gli scaduti.
+   * L'annuncio si riconosce dal percorso della cartella; se è stata spostata (es. in VENDUTO) dal nome della cartella.
+   * "riempi" completa i posti liberi con gli annunci non assegnati a nessuna pagina, senza ripeterli.
+   */
+  function componiPagine(conf, annunci) {
+    if (!conf || !conf.attive || !Array.isArray(conf.pagine)) return [];
+    var chiave = function (o) { return String(o).split("/").pop().normalize("NFC").toLowerCase().trim(); };
+    function trova(o) {
+      var x = annunci.filter(function (a) { return a.origine === o; })[0]; if (x) return x;
+      var n = annunci.filter(function (a) { return chiave(a.origine) === chiave(o); });
+      return n.length === 1 ? n[0] : null;
+    }
+    var usati = {}, pagine = conf.pagine.map(function (p) {
+      var posti = Math.max(1, Math.min(8, parseInt(p.posti, 10) || 8)), ids = [];
+      (p.annunci || []).forEach(function (o) { var a = trova(o); if (a && ids.length < posti && ids.indexOf(a.id) < 0) { ids.push(a.id); usati[a.id] = 1; } });
+      return { secondi: Math.max(5, Math.min(600, parseInt(p.secondi, 10) || 15)), posti: posti, riempi: !!p.riempi, annunci: ids, scelti: ids.length };
+    });
+    var liberi = annunci.filter(function (a) { return !usati[a.id]; });
+    pagine.forEach(function (p) { while (p.riempi && p.annunci.length < p.posti && liberi.length) p.annunci.push(liberi.shift().id); });
+    return pagine.map(function (p) { return { secondi: p.secondi, annunci: p.annunci, scelti: p.scelti }; });
+  }
+
+  /* ================================================================ *
+   *  LAYOUT DELLO SCHERMO (scelto nel gestionale, viaggia dentro i dati)
+   *  "colore", [min, max] oppure elenco dei valori ammessi
+   * ================================================================ */
+  var CAMPI_LAYOUT = {
+    coloreSfondo: "colore", coloreHeader: "colore", coloreFooter: "colore", coloreSkyline: "colore",
+    coloreScheda: "colore", coloreTesto: "colore", colorePrimario: "colore", coloreSecondario: "colore",
+    opacitaSkyline: [0, 1], altezzaHeader: [0, 200], altezzaFooter: [180, 420], margine: [0, 60], spaziatura: [6, 50], raggio: [0, 40],
+    posizioneFascia: ["basso", "alto"], postoSkyline: ["dietro", "sotto"], posizioneSkyline: ["sinistra", "centro", "destra"], latoPrezzo: ["sinistra", "destra"],
+    ordineFascia: ["logo,testo,qr", "logo,qr,testo", "testo,logo,qr", "testo,qr,logo", "qr,logo,testo", "qr,testo,logo"],
+    stileLogo: ["originale", "bianco", "riquadro"], testoFooter: "testo"
+  };
+  var LAYOUT_CLASSICO = {
+    coloreSfondo: "#f3efe8", coloreHeader: "#e21e1c", coloreFooter: "#fffcf7", coloreSkyline: "#e21e1c",
+    coloreScheda: "#fffcf7", coloreTesto: "#2b2b2d", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
+    opacitaSkyline: 0.14, altezzaHeader: 85, altezzaFooter: 280, margine: 30, spaziatura: 22, raggio: 16,
+    posizioneFascia: "basso", postoSkyline: "dietro", posizioneSkyline: "sinistra", latoPrezzo: "sinistra", ordineFascia: "logo,testo,qr",
+    stileLogo: "originale", testoFooter: "Inquadra il QR code e scopri tutti gli annunci"
+  };
+  var TEMI = [
+    { id: "classico", nome: "Classico", valori: {} },
+    { id: "fascia-rossa", nome: "Fascia rossa", valori: { coloreFooter: "#e21e1c", coloreSkyline: "#ffffff", opacitaSkyline: 1, postoSkyline: "sotto", stileLogo: "bianco" } },
+    { id: "tutto-rosso", nome: "Tutto rosso", valori: { coloreSfondo: "#e21e1c", coloreFooter: "#e21e1c", coloreSkyline: "#ffffff", opacitaSkyline: 1, postoSkyline: "sotto", stileLogo: "bianco" } }
+  ];
+  /** tiene solo le impostazioni conosciute e con un valore ammesso */
+  function layoutValido(v) {
+    var out = {};
+    Object.keys(CAMPI_LAYOUT).forEach(function (k) {
+      var r = CAMPI_LAYOUT[k], x = v && v[k];
+      if (x == null || x === "") return;
+      if (r === "colore") { if (/^#[0-9a-f]{6}$/i.test(x)) out[k] = String(x).toLowerCase(); }
+      else if (r === "testo") out[k] = String(x).replace(/\s+/g, " ").trim().slice(0, 90);
+      else if (typeof r[0] === "number") { if (typeof x === "number" && x >= r[0] && x <= r[1]) out[k] = x; }
+      else if (r.indexOf(x) >= 0) out[k] = x;
+    });
+    return out;
+  }
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
+  function luminanza(h) { var c = rgb(h).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  /** contrasto WCAG fra due colori #rrggbb (1..21) */
+  function contrasto(a, b) { var x = luminanza(a), y = luminanza(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  /** colore "sopra" steso con una certa opacità su "sotto" */
+  function mescola(sopra, sotto, o) { var a = rgb(sopra), b = rgb(sotto); return "#" + a.map(function (x, i) { return ("0" + Math.round(x * o + b[i] * (1 - o)).toString(16)).slice(-2); }).join(""); }
+  /** sfondo scuro o rosso -> scritte bianche */
+  function vuoleBianco(sfondo) { return /^#[0-9a-f]{6}$/i.test(sfondo) && contrasto(sfondo, "#ffffff") >= 3; }
+
   var ETICHETTE_STATO = { "DISPONIBILE": "", "IN TRATTATIVA": "In trattativa", "VENDUTO": "Venduto", "AFFITTATO": "Affittato" };
 
   return {
@@ -470,6 +564,8 @@
     slug: slug,
     ICONE: ICONE,
     ORDINE_PREDEFINITO: ORDINE_PREDEFINITO,
-    ETICHETTE_STATO: ETICHETTE_STATO, statoDa: statoDa
+    ETICHETTE_STATO: ETICHETTE_STATO, statoDa: statoDa,
+    dataScadenza: dataScadenza, scaduto: scaduto, programmato: programmato,
+    CAMPI_LAYOUT: CAMPI_LAYOUT, LAYOUT_CLASSICO: LAYOUT_CLASSICO, TEMI: TEMI, layoutValido: layoutValido, contrasto: contrasto, mescola: mescola, vuoleBianco: vuoleBianco, componiPagine: componiPagine
   };
 });

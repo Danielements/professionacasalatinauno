@@ -14,12 +14,14 @@
     font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
     coloreSfondo: "#f3efe8", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
     coloreScheda: "#fffcf7", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
+    coloreHeader: "#e21e1c", coloreFooter: "#fffcf7",
+    posizioneFascia: "basso", ordineFascia: "logo,testo,qr", stileLogo: "originale", latoPrezzo: "sinistra",
     raggio: 16,
     titolo: "I nostri immobili", sottotitolo: "ProfessioneCasa Latina",
     testoFooter: "Inquadra il QR code e scopri tutti gli annunci",
     qrUrl: "https://www.professionecasa.it/agenzia/latina-1?contratto=vendita&uso=abitativo&tipologia=casa&pagina=2#page", qrImmagine: "",
-    logo: "logo.png",
-    skyline: "skyline.svg", opacitaSkyline: 0.14, // sagoma di Latina in trasparenza nella fascia bianca in basso
+    logo: "logo.png", logoBianco: "logo-bianco.png",
+    skyline: "skyline.svg", opacitaSkyline: 0.14, coloreSkyline: "#e21e1c", posizioneSkyline: "sinistra", postoSkyline: "dietro", // sagoma di Latina in trasparenza nella fascia bianca in basso
     caratteristiche: C.ORDINE_PREDEFINITO, maxIcone: 9, maxDescrizione: 250,
     mostraPrezzo: true, mostraStato: true,
     mostraDescrizione: true, righeDescrizione: 0, // 0 = automatico in base allo spazio della scheda
@@ -32,8 +34,9 @@
     aggiornaMinuti: 10, paginaIniziale: 0
   };
 
+  var base, qs; // impostazioni di partenza e parametri dell'indirizzo (vincono sul layout)
   var stage = document.getElementById("stage");
-  var cfg, tutti = [], listaPagine = [], pagina = 0, tPagina = null, tTimer = null, inizioPagina = 0;
+  var cfg, tutti = [], listaPagine = [], durate = [] /* secondi di ogni pagina */, pagina = 0, tPagina = null, tTimer = null, inizioPagina = 0;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function bool(v) { return v === true || /^(SI|SÌ|1|TRUE|ON|YES)$/i.test(String(v)); }
@@ -53,8 +56,18 @@
     cfg = Object.assign({}, DEFAULTS);
     applica(window.PC_CONFIG);
     applica(window.FLUID_CUSTOM_FIELDS || window.customFields);
-    var qs = {}; new URLSearchParams(location.search).forEach(function (v, k) { qs[k] = v; });
+    base = Object.assign({}, cfg);
+    qs = {}; new URLSearchParams(location.search).forEach(function (v, k) { qs[k] = v; });
     applica(qs);
+  }
+
+  /* layout scelto nel gestionale: arriva con i dati, quindi si applica anche a schermo acceso */
+  var firmaLayout = "";
+  function applicaLayout(l) {
+    var f = JSON.stringify(l || null); if (f === firmaLayout) return;
+    firmaLayout = f;
+    cfg = Object.assign({}, base); applica(C.layoutValido(l)); applica(qs);
+    stile(); cornice();
   }
 
   /* ---------------- layout ---------------- */
@@ -64,6 +77,13 @@
     p("--hh", cfg.altezzaHeader); p("--fh", cfg.altezzaFooter); p("--th", cfg.altezzaTimer);
     p("--pf", cfg.proporzioneFoto); p("--r", cfg.raggio); p("--font", cfg.font);
     p("--sfondo", cfg.coloreSfondo); p("--primario", cfg.colorePrimario); p("--secondario", cfg.coloreSecondario);
+    p("--header", cfg.coloreHeader); p("--footer", cfg.coloreFooter);
+    // scritte sulla fascia e sul timer: bianche se lo sfondo è scuro o rosso
+    var fb = C.vuoleBianco(cfg.coloreFooter), sb = C.vuoleBianco(cfg.coloreSfondo);
+    p("--footer-testo", fb ? "#ffffff" : cfg.coloreTesto); p("--footer-segno", fb ? "#ffffff" : cfg.colorePrimario);
+    p("--timer-testo", sb ? "#ffffff" : cfg.coloreSecondario); p("--timer-segno", sb ? "#ffffff" : cfg.colorePrimario);
+    p("--timer-numero", sb ? cfg.coloreSfondo : "#ffffff"); p("--timer-fondo", sb ? "rgba(255,255,255,.35)" : "#dcdcde");
+    stage.className = (cfg.posizioneFascia === "alto" ? "fascia-alto " : "") + (cfg.latoPrezzo === "destra" ? "prezzo-destra" : "");
     p("--scheda", cfg.coloreScheda); p("--testo", cfg.coloreTesto); p("--header-testo", cfg.coloreHeaderTesto);
     adatta();
   }
@@ -89,11 +109,29 @@
     var qr = "";
     if (cfg.qrImmagine) qr = '<img src="' + esc(cfg.qrImmagine) + '" alt="QR">';
     else if (cfg.qrUrl && window.qrcode) { var q = qrcode(0, "M"); q.addData(cfg.qrUrl); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
-    f.innerHTML = (cfg.skyline ? '<img class="skyline" src="' + esc(cfg.skyline) + '" alt="" style="opacity:' + cfg.opacitaSkyline + '">' : "") +
-      (cfg.logo ? '<img class="logo" src="' + esc(cfg.logo) + '" alt="ProfessioneCasa">' : "") +
-      '<div class="cta">' + esc(cfg.testoFooter) + '<span class="freccia">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>' +
-      (qr ? '<div class="qr">' + qr + "</div>" : "");
+    var pezzi = {};
+    pezzi.logo = cfg.logo ? '<span class="logo ' + esc(cfg.stileLogo) + '"><img src="' + esc(cfg.stileLogo === "bianco" ? cfg.logoBianco : cfg.logo) + '" alt="ProfessioneCasa"></span>' : "";
+    // skyline piena: sotto il logo, in uno spazio suo, così non copre niente
+    var sotto = cfg.postoSkyline === "sotto";
+    if (sotto) pezzi.logo = '<span class="blocco">' + pezzi.logo + skyline() + "</span>";
+    pezzi.testo = '<div class="cta">' + esc(cfg.testoFooter) + '<span class="freccia">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>';
+    pezzi.qr = qr ? '<div class="qr">' + qr + "</div>" : "";
+    f.innerHTML = (sotto ? "" : skyline()) + String(cfg.ordineFascia).split(",").map(function (k) { return pezzi[k] || ""; }).join("");
+    f.className = sotto ? "libera" : "";
+    // testo lungo: si rimpicciolisce finché sta nella fascia
+    var t = f.querySelector(".cta"), px = parseFloat(getComputedStyle(t).fontSize);
+    while (px > 14 && (t.offsetHeight > f.clientHeight - 24 || t.scrollWidth > t.clientWidth)) t.style.fontSize = (px -= 1) + "px";
+  }
+  /* il file skyline.svg è rosso: per gli altri colori si usa come maschera (il bianco con un filtro, che funziona anche da file://) */
+  function skyline() {
+    if (!cfg.skyline || !(cfg.opacitaSkyline > 0)) return "";
+    var c = String(cfg.coloreSkyline).toLowerCase(), cl = "skyline " + esc(cfg.posizioneSkyline), st = "opacity:" + cfg.opacitaSkyline;
+    if (c !== "#e21e1c" && c !== "#ffffff") {
+      var u = "url('" + encodeURI(cfg.skyline) + "')";
+      return '<span class="' + cl + ' maschera" style="' + st + ";background:" + esc(c) + ";-webkit-mask-image:" + u + ";mask-image:" + u + '"></span>';
+    }
+    return '<img class="' + cl + '" src="' + esc(cfg.skyline) + '" alt="" style="' + st + (c === "#ffffff" ? ";filter:brightness(0) invert(1)" : "") + '">';
   }
 
   /* layout scheda: statico = prima foto grande e ferma; dinamico = slider con movimento */
@@ -236,6 +274,7 @@
     if (n > 1) t.querySelector(".pallini").innerHTML = listaPagine.map(function (_, k) { return "<i" + (k === pagina ? ' class="on"' : "") + "></i>"; }).join("");
   }
 
+  function secondi() { return durate[pagina] > 0 ? durate[pagina] : cfg.secondiPagina; }
   /* timer visibile: barra che si riempie + secondi mancanti */
   function avviaTimer() {
     clearInterval(tTimer);
@@ -244,9 +283,9 @@
     var t = document.getElementById("timer"), barra = t.querySelector(".barra i"), sec = t.querySelector(".sec");
     barra.style.transition = "none"; barra.style.width = "0%";
     void barra.offsetWidth;
-    barra.style.transition = "width " + cfg.secondiPagina + "s linear"; barra.style.width = "100%";
+    barra.style.transition = "width " + secondi() + "s linear"; barra.style.width = "100%";
     var tick = function () {
-      var r = Math.max(0, Math.ceil(cfg.secondiPagina - (Date.now() - inizioPagina) / 1000));
+      var r = Math.max(0, Math.ceil(secondi() - (Date.now() - inizioPagina) / 1000));
       sec.textContent = r;
     };
     tick(); tTimer = setInterval(tick, 250);
@@ -277,13 +316,13 @@
   }
 
   function avviaRotazione() {
-    clearInterval(tPagina);
+    clearTimeout(tPagina);
+    var g = document.getElementById("griglia"); g.classList.remove("uscita");
     if (listaPagine.length < 2) return;
-    tPagina = setInterval(function () {
-      var g = document.getElementById("griglia");
+    tPagina = setTimeout(function () {
       g.classList.add("uscita");
-      setTimeout(function () { pagina = (pagina + 1) % listaPagine.length; mostraPagina(pagina); g.classList.remove("uscita"); }, 1000);
-    }, cfg.secondiPagina * 1000);
+      tPagina = setTimeout(function () { pagina = (pagina + 1) % listaPagine.length; mostraPagina(pagina); avviaRotazione(); }, 1000);
+    }, secondi() * 1000);
   }
 
   /* ---------------- dati ---------------- */
@@ -292,8 +331,15 @@
     return lista.filter(function (a) { return a.attivo !== false && a.schermo !== false && cv.indexOf(a.contratto) >= 0 && sv.indexOf(a.stato) >= 0; });
   }
   function usaDati(d) {
+    applicaLayout(d && d.layout);
     tutti = filtra((d && d.annunci) || []);
-    listaPagine = C.pagine(tutti, Math.max(1, cfg.maxPerPagina), cfg.bilanciaPagine);
+    listaPagine = []; durate = [];
+    // pagine decise dal gestionale: {secondi, annunci: [id]}; se non ce ne sono, rotazione automatica
+    ((d && d.pagine) || []).forEach(function (p) {
+      var l = p.annunci.map(function (id) { return tutti.filter(function (a) { return a.id === id; })[0]; }).filter(Boolean);
+      if (l.length) { listaPagine.push(l); durate.push(p.secondi); }
+    });
+    if (!listaPagine.length) listaPagine = C.pagine(tutti, Math.max(1, cfg.maxPerPagina), cfg.bilanciaPagine);
     // foto: la prima (di solito il palazzo) sempre per prima, le altre pescate a caso
     tutti.forEach(function (a) {
       var f = (a.foto || []).slice(), resto = f.slice(1);
@@ -307,10 +353,19 @@
     avviaRotazione();
   }
   // Caricamento con <script>: funziona anche da file:// e da un altro server (nessun CORS richiesto)
+  var ultimaFirma = "", programmi = "";
   function caricaDati() {
     var s = document.createElement("script");
     s.src = cfg.dati + (cfg.dati.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
-    s.onload = function () { usaDati(window.PC_DATI); s.remove(); };
+    s.onload = function () {
+      s.remove();
+      // programmi aggiornati sul server: ricarica la pagina (solo sullo schermo, mai nelle anteprime)
+      var v = window.PC_DATI && window.PC_DATI.programmi;
+      if (v && programmi && v !== programmi) { location.reload(); return; }
+      programmi = v || programmi;
+      var firma = JSON.stringify(window.PC_DATI); // dati identici: la pagina in corso continua senza ripartire
+      if (firma !== ultimaFirma) { ultimaFirma = firma; usaDati(window.PC_DATI); }
+    };
     s.onerror = function () { s.remove(); if (!tutti.length) document.getElementById("griglia").innerHTML = '<div class="msg">Dati annunci non raggiungibili<br><small>' + esc(cfg.dati) + "</small></div>"; };
     document.head.appendChild(s);
   }
@@ -325,10 +380,10 @@
   // Anteprima dal builder: postMessage({pcConfig, pcDati})
   addEventListener("message", function (ev) {
     var d = ev.data;
-    if (ev.source !== window.parent || !d || (!d.pcConfig && !d.pcDati)) return; // solo dalla pagina che incorpora lo smart object
-    if (d.pcConfig) applica(d.pcConfig);
+    if (ev.source !== window.parent || !d || (!d.pcConfig && !d.pcDati && !d.pcLayout)) return; // solo dalla pagina che incorpora lo smart object
+    if (d.pcLayout) { applicaLayout(d.pcLayout); stage.classList.add("ferma"); if (tutti.length) mostraPagina(pagina); return; } // solo colori e posizioni: resta sulla stessa pagina
+    if (d.pcConfig) { cfg = base; applica(d.pcConfig); firmaLayout = ""; }
     if (d.pcDati) window.PC_DATI = d.pcDati;
-    stile(); cornice();
     pagina = 0;
     usaDati(window.PC_DATI);
   });
