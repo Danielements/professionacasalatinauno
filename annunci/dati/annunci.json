@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T16:00:40.084Z",
+  "generato": "2026-12-23T16:15:01.529Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -8,7 +8,7 @@
       "stato": "DISPONIBILE",
       "indirizzo": "Borgo San Michele - Strada Migliara 43",
       "titolo": "Appartamento in vendita a Borgo San Michele",
-      "descrizione": "A Borgo San Michele, in strada Migliara 43, appartamento di 100 mq al piano rialzato, in un fabbricato di recente costruzione. Si compone di quattro locali: soggiorno con camino, cucina, tre camere da letto e due bagni, entrambi finestrati.\nCompletano la proprietà due balconi, un giardino di circa 100 mq e un posto auto al piano sottostrada. Classe energetica E.",
+      "descrizione": "A Borgo San Michele, in strada Migliara 43, appartamento di 100 mq al piano rialzato, in un fabbricato di recente costruzione. Comprende quattro locali: soggiorno con camino, cucina, tre camere e due bagni finestrati. Completano la proprietà due balconi, un giardino di circa 100 mq e un posto auto al piano sottostrada. Classe energetica E.",
       "campi": {
         "MQ": "100",
         "TIPOLOGIA": "Appartamento",
@@ -45,18 +45,18 @@
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Via Gelasio Caetani, 10",
       "titolo": "Appartamento in vendita a Latina",
-      "descrizione": "La casa comprende ingresso, soggiorno, cucina e ripostiglio. Ha tripla esposizione e dispone di parcheggio condominiale. Non è presente l'ascensore.",
+      "descrizione": "2° piano, 3 locali, 2 camere, 1 bagno, 2 balconi, classe G. Ingresso, soggiorno, cucina, ripostiglio, tripla esposizione e parcheggio condominiale. Senza ascensore.",
       "campi": {
         "TIPOLOGIA": "Appartamento",
-        "ASCENSORE": "NO",
-        "STATO": "Disponibile",
-        "PREZZO": "189000",
-        "PIANO": "2",
         "STANZE": "3",
         "CAMERE": "2",
         "BAGNI": "1",
+        "PIANO": "2",
+        "ASCENSORE": "NO",
         "BALCONE": "2",
         "CLASSE_ENERGETICA": "G",
+        "STATO": "Disponibile",
+        "PREZZO": "189000",
         "LAYOUT": "DINAMICO"
       },
       "foto": [
