@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T12:45:01.573Z",
+  "generato": "2026-12-23T12:50:40.401Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -57,7 +57,7 @@
         "BAGNI": "1",
         "BALCONE": "2",
         "CLASSE_ENERGETICA": "G",
-        "LAYOUT": "STATICO"
+        "LAYOUT": "DINAMICO"
       },
       "foto": [
         "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10/1.jpg",
