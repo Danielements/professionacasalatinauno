@@ -14,7 +14,7 @@
     font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
     coloreSfondo: "#f3efe8", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
     coloreScheda: "#fffcf7", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
-    coloreHeader: "#e21e1c", coloreFooter: "#fffcf7", coloreTitolo: "#ffffff", grandezzaTitolo: 44, posizioneTitolo: "sinistra",
+    coloreHeader: "#e21e1c", coloreFooter: "#fffcf7", coloreTitolo: "#ffffff", grandezzaTitolo: 44, posizioneTitolo: "centro",
     posizioneFascia: "basso", ordineFascia: "logo,testo,qr", stileLogo: "originale", latoPrezzo: "sinistra",
     raggio: 16,
     titolo: "I nostri immobili", sottotitolo: "ProfessioneCasa Latina",
@@ -31,7 +31,8 @@
     layout: "dinamico", fotoMosaico: 7, miniatureADestraFinoA: 3, // statico: foto 1 in 16:9 + miniature (a destra se poche, sotto se tante)
     // predefinito; per singolo immobile [STATICO] o [DINAMICO] nel testo
     secondiFoto: 5, fotoPerScheda: 5, fotoCasuali: true, panFoto: true, sfasamentoFoto: 0.35, // slider foto nelle schede
-    aggiornaMinuti: 10, paginaIniziale: 0
+    aggiornaMinuti: 10, paginaIniziale: 0,
+    baseImmagini: "", editor: false // editor: anteprima ferma dentro il gestionale
   };
 
   var base, qs; // impostazioni di partenza e parametri dell'indirizzo (vincono sul layout)
@@ -62,12 +63,14 @@
   }
 
   /* layout scelto nel gestionale: arriva con i dati, quindi si applica anche a schermo acceso */
-  var firmaLayout = "", altFascia = 0, altTestata = 0; // altezze vere: crescono se il contenuto lo richiede
+  var firmaLayout = "", altFascia = 0, altTestata = 0, widget = null; // altezze vere: crescono se il contenuto lo richiede
   function applicaLayout(l) {
     var f = JSON.stringify(l || null); if (f === firmaLayout) return;
     firmaLayout = f;
     cfg = Object.assign({}, base); applica(C.layoutValido(l)); applica(qs);
-    stile(); cornice();
+    widget = C.layoutValido(l).widget || null;
+    stile();
+    if (!widget) { togliLibero(); cornice(); }
   }
 
   /* ---------------- layout ---------------- */
@@ -83,7 +86,7 @@
     p("--footer-testo", fb ? "#ffffff" : cfg.coloreTesto); p("--footer-segno", fb ? "#ffffff" : cfg.colorePrimario);
     p("--timer-testo", sb ? "#ffffff" : cfg.coloreSecondario); p("--timer-segno", sb ? "#ffffff" : cfg.colorePrimario);
     p("--timer-numero", sb ? cfg.coloreSfondo : "#ffffff"); p("--timer-fondo", sb ? "rgba(255,255,255,.35)" : "#dcdcde");
-    stage.className = (cfg.posizioneFascia === "alto" ? "fascia-alto " : "") + (cfg.latoPrezzo === "destra" ? "prezzo-destra" : "");
+    stage.className = (cfg.posizioneFascia === "alto" ? "fascia-alto " : "") + (cfg.latoPrezzo === "destra" ? "prezzo-destra" : "") + (widget ? " libero" : "");
     p("--scheda", cfg.coloreScheda); p("--testo", cfg.coloreTesto); p("--header-testo", cfg.coloreTitolo); p("--gt", cfg.grandezzaTitolo); p("--at", { sinistra: "left", centro: "center", destra: "right" }[cfg.posizioneTitolo]);
     adatta();
   }
@@ -92,12 +95,95 @@
     stage.style.transform = "translate(" + (innerWidth - cfg.larghezza * s) / 2 + "px," + (innerHeight - cfg.altezza * s) / 2 + "px) scale(" + s + ")";
   }
   function areaGriglia() {
-    var timer = cfg.mostraTimer && listaPagine.length > 1 ? cfg.altezzaTimer : 0;
+    if (widget) { var g = widget.filter(function (w) { return w.tipo === "annunci"; })[0]; return { w: g.w, h: g.h, timer: 0 }; }
+    var timer = cfg.mostraTimer && (listaPagine.length > 1 || cfg.editor) ? cfg.altezzaTimer : 0;
     return {
       w: cfg.larghezza - 2 * cfg.margine,
       h: cfg.altezza - altTestata - altFascia - timer - 2 * cfg.margine,
       timer: timer
     };
+  }
+
+  /* ---------------- elementi a posizione libera ---------------- */
+  function urlImmagine(n) { return cfg.baseImmagini ? cfg.baseImmagini + n : urlFoto("dati/immagini/" + n); }
+  function elementoDi(w) {
+    if (w.tipo === "annunci") return document.getElementById("griglia");
+    if (w.tipo === "timer") return document.getElementById("timer");
+    var el = stage.querySelector('.w[data-w="' + w.id + '"]');
+    if (!el) { el = document.createElement("div"); el.className = "w"; el.dataset.w = w.id; stage.appendChild(el); }
+    return el;
+  }
+  function libero(titolo) {
+    var vivi = {};
+    widget.forEach(function (w, i) {
+      if (w.nascosto) return;
+      vivi[w.id] = 1;
+      var el = elementoDi(w), st = el.style;
+      st.left = w.x + "px"; st.top = w.y + "px"; st.width = w.w + "px"; st.height = w.h + "px"; st.right = st.bottom = "auto"; st.zIndex = i + 1;
+      if (w.tipo === "annunci") return;
+      var firma = JSON.stringify([w, titolo]).replace(/"[xy]":-?\d+,/g, "");
+      if (el._firma === firma) return; // spostato soltanto
+      el._firma = firma;
+      if (w.tipo === "timer") {
+        el.className = "t-" + w.stile; st.setProperty("--ht", w.h);
+        st.setProperty("--timer-testo", w.colore); st.setProperty("--timer-segno", w.coloreSegno);
+        st.setProperty("--timer-numero", C.vuoleBianco(w.coloreSegno) ? "#ffffff" : "#2b2b2d");
+        st.setProperty("--timer-fondo", "rgba(" + [1, 3, 5].map(function (k) { return parseInt(w.colore.slice(k, k + 2), 16); }).join(",") + ",.25)");
+        return;
+      }
+      el.className = "w w-" + w.tipo;
+      st.background = st.opacity = st.borderRadius = "";
+      if (w.tipo === "riquadro") { st.background = w.colore; st.opacity = w.opacita; st.borderRadius = w.raggio + "px"; }
+      else if (w.tipo === "skyline") el.innerHTML = cfg.skyline ? sagoma(w.colore, "", "width:100%;height:100%;opacity:" + w.opacita) : "";
+      else if (w.tipo === "logo") {
+        el.innerHTML = '<img src="' + esc(w.src ? urlImmagine(w.src) : w.stile === "bianco" ? cfg.logoBianco : cfg.logo) + '" alt="ProfessioneCasa">';
+        if (w.stile === "riquadro") el.className += " w-riquadrato";
+      } else if (w.tipo === "qr") { el.innerHTML = w.src ? '<img src="' + esc(urlImmagine(w.src)) + '" alt="QR">' : codiceQr(); st.setProperty("--bordo", w.colore); st.setProperty("--lato", w.w); }
+      else if (w.tipo === "immagine") { el.innerHTML = w.src ? '<img src="' + esc(urlImmagine(w.src)) + '" alt="" style="object-fit:' + (w.adatta === "riempi" ? "cover" : "contain") + '">' : ""; st.borderRadius = w.raggio + "px"; }
+      else { // testo e titolo: se non ci stanno si rimpiccioliscono
+        el.innerHTML = "<span>" + esc(w.tipo === "titolo" ? titolo : w.testo) + (w.freccia ? FRECCIA.replace(">", ' style="color:' + w.coloreFreccia + '">') : "") + "</span>";
+        st.color = w.colore; st.textAlign = w.allinea; st.fontWeight = w.tipo === "titolo" ? 800 : w.grassetto ? 700 : 400;
+        var t = el.firstChild, px = w.grandezza; st.fontSize = px + "px";
+        if (el.clientHeight) while (px > 10 && (t.offsetHeight > w.h + 1 || t.scrollWidth > w.w + 1 || t.offsetWidth > w.w + 1)) st.fontSize = (px -= 1) + "px";
+      }
+    });
+    [].forEach.call(stage.querySelectorAll(".w"), function (el) { if (!vivi[el.dataset.w]) el.remove(); });
+  }
+  function togliLibero() {
+    [].forEach.call(stage.querySelectorAll(".w"), function (el) { el.remove(); });
+    ["griglia", "timer"].forEach(function (id) {
+      var el = document.getElementById(id);
+      ["left", "top", "width", "height", "right", "bottom", "z-index", "--ht", "--timer-testo", "--timer-segno", "--timer-numero", "--timer-fondo"].forEach(function (k) { el.style.removeProperty(k); });
+      el._firma = ""; if (id === "timer") el.className = "";
+    });
+  }
+  /** la disposizione dei temi pronti tradotta in elementi liberi: posizioni misurate sullo schermo disegnato, quindi identiche */
+  function misuraWidget() {
+    var S = stage.getBoundingClientRect(), z = S.width / cfg.larghezza, out = [];
+    function box(el) { var r = typeof el === "string" ? stage.querySelector(el) : el; if (!r) return null; r = r.getBoundingClientRect(); return r.width && r.height ? { x: (r.left - S.left) / z, y: (r.top - S.top) / z, w: r.width / z, h: r.height / z } : null; }
+    function metti(id, tipo, b, prop) { if (b) out.push(Object.assign({ id: id, tipo: tipo }, b, prop)); }
+    var scura = C.vuoleBianco(cfg.coloreFooter), chiaroTimer = C.vuoleBianco(cfg.coloreSfondo), f = box("#footer"), alto = cfg.posizioneFascia === "alto";
+    var g = document.getElementById("griglia"), cta = stage.querySelector("#footer .cta"), segno = scura ? "#ffffff" : cfg.colorePrimario;
+    // gli annunci stanno dietro a tutto: quello che ci si trascina sopra resta visibile
+    metti("annunci", "annunci", { x: g.offsetLeft, y: g.offsetTop, w: g.offsetWidth, h: g.offsetHeight });
+    metti("striscia", "riquadro", altTestata > 0 && { x: 0, y: 0, w: cfg.larghezza, h: altTestata }, { colore: cfg.coloreHeader });
+    metti("titolo", "titolo", { x: cfg.margine + 10, y: 0, w: cfg.larghezza - 2 * cfg.margine - 20, h: Math.max(altTestata, Math.round(cfg.grandezzaTitolo * 1.7)) }, { colore: cfg.coloreTitolo, grandezza: cfg.grandezzaTitolo, allinea: { sinistra: "left", centro: "center", destra: "right" }[cfg.posizioneTitolo] });
+    metti("fascia", "riquadro", f, { colore: cfg.coloreFooter });
+    if (f && cfg.colorePrimario !== cfg.coloreFooter) metti("bordo", "riquadro", { x: 0, y: alto ? f.y + f.h - 8 : f.y, w: f.w, h: 8 }, { colore: cfg.colorePrimario });
+    metti("skyline", "skyline", box("#footer .skyline"), { colore: cfg.coloreSkyline, opacita: cfg.opacitaSkyline });
+    metti("logo", "logo", box("#footer .logo"), { stile: cfg.stileLogo });
+    var t = cta && box(cta); if (t) t.w += 2;
+    metti("testo", "testo", t, { testo: cfg.testoFooter, colore: scura ? "#ffffff" : cfg.coloreTesto, grandezza: cta ? Math.round(parseFloat(getComputedStyle(cta).fontSize)) : 26, allinea: "left", grassetto: true, freccia: true, coloreFreccia: segno });
+    metti("qr", "qr", box("#footer .qr"), { colore: segno });
+    var tm = document.getElementById("timer");
+    metti("timer", "timer", tm.offsetHeight ? { x: tm.offsetLeft, y: tm.offsetTop, w: tm.offsetWidth, h: tm.offsetHeight } : { x: cfg.margine, y: g.offsetTop + g.offsetHeight - 64, w: g.offsetWidth, h: 64, nascosto: true }, { colore: chiaroTimer ? "#ffffff" : cfg.coloreSecondario, coloreSegno: cfg.colorePrimario });
+    return C.widgetValidi(out);
+  }
+  var FRECCIA = '<span class="freccia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+  function codiceQr() {
+    if (cfg.qrImmagine) return '<img src="' + esc(cfg.qrImmagine) + '" alt="QR">';
+    if (!cfg.qrUrl || !window.qrcode) return "";
+    var q = qrcode(0, "M"); q.addData(cfg.qrUrl); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   }
 
   /* striscia in alto: vuota, oppure con il titolo della pagina */
@@ -114,14 +200,10 @@
   function cornice() {
     var f = document.getElementById("footer");
     f.style.display = cfg.altezzaFooter > 0 ? "" : "none";
-    var qr = "";
-    if (cfg.qrImmagine) qr = '<img src="' + esc(cfg.qrImmagine) + '" alt="QR">';
-    else if (cfg.qrUrl && window.qrcode) { var q = qrcode(0, "M"); q.addData(cfg.qrUrl); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
-    var pezzi = {};
+    var qr = codiceQr(), pezzi = {};
     pezzi.logo = cfg.logo ? '<span class="logo ' + esc(cfg.stileLogo) + '"><img src="' + esc(cfg.stileLogo === "bianco" ? cfg.logoBianco : cfg.logo) + '" alt="ProfessioneCasa"></span>' : "";
     var sotto = cfg.postoSkyline === "sotto"; // skyline in uno spazio suo, sotto logo, testo e QR
-    pezzi.testo = '<div class="cta">' + esc(cfg.testoFooter) + '<span class="freccia">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>';
+    pezzi.testo = '<div class="cta">' + esc(cfg.testoFooter) + FRECCIA + "</div>";
     pezzi.qr = qr ? '<div class="qr">' + qr + "</div>" : "";
     var ordine = String(cfg.ordineFascia).split(",").map(function (k) { return pezzi[k] || ""; });
     if (sotto && ordine[1] !== pezzi.qr) { // logo e testo vicini: uno sopra l'altro
@@ -136,10 +218,8 @@
     var t = f.querySelector(".cta"), px = parseFloat(getComputedStyle(t).fontSize);
     while (px > 14 && (t.offsetHeight > f.clientHeight - 24 || t.scrollWidth > t.clientWidth)) t.style.fontSize = (px -= 1) + "px";
   }
-  /* Profilo della skyline: altezza (in % del disegno) in 60 strisce da sinistra a destra.
-     Serve a dare alla fascia l'altezza minima con cui logo, testo e QR non toccano mai la sagoma. */
-  var PROFILO = [42,43,45,46,49,49,49,49,49,49,49,46,45,44,43,44,59,62,65,71,64,61,58,71,77,71,43,48,49,44,42,47,49,45,89,89,99,99,62,74,62,35,35,50,50,48,43,46,49,50,48,47,46,46,45,41,27,24,23,20];
-  var RAPPORTO_SKYLINE = 1200 / 3710;
+  /* fascia alta quanto basta perché logo, testo e QR non tocchino mai la sagoma della skyline (C.PROFILO_SKYLINE) */
+  var PROFILO = C.PROFILO_SKYLINE, RAPPORTO_SKYLINE = C.RAPPORTO_SKYLINE;
   function fasciaSuMisura(f) {
     var ARIA = 20, k = parseFloat(f.style.getPropertyValue("--k")), cta = f.querySelector(".cta"), larg = cfg.larghezza * cfg.larghezzaSkyline / 100, alt = larg * RAPPORTO_SKYLINE;
     var x0 = cfg.posizioneSkyline === "destra" ? cfg.larghezza - larg : cfg.posizioneSkyline === "centro" ? (cfg.larghezza - larg) / 2 : 0;
@@ -165,10 +245,14 @@
   /* il file skyline.svg è rosso: per gli altri colori si usa come maschera (il bianco con un filtro, che funziona anche da file://) */
   function skyline() {
     if (!cfg.skyline || !(cfg.opacitaSkyline > 0)) return "";
-    var c = String(cfg.coloreSkyline).toLowerCase(), cl = "skyline " + esc(cfg.posizioneSkyline), st = "opacity:" + cfg.opacitaSkyline;
+    var st = "opacity:" + cfg.opacitaSkyline;
     var alt = cfg.larghezza * cfg.larghezzaSkyline / 100 * RAPPORTO_SKYLINE;
     st += (cfg.larghezzaSkyline === 100 ? ";left:-4px;right:auto;transform:none;width:calc(100% + 8px)" : ";width:" + cfg.larghezzaSkyline + "%") + // a tutta larghezza esce di un filo: il disegno ha un margine vuoto ai lati
       (cfg.postoSkyline === "dietro" && alt > cfg.altezzaFooter - 8 ? ";bottom:" + Math.round(cfg.altezzaFooter - 8 - alt) + "px" : ""); // più alta della fascia: si vedono i tetti, non la base
+    return sagoma(cfg.coloreSkyline, esc(cfg.posizioneSkyline), st);
+  }
+  function sagoma(colore, classe, st) {
+    var c = String(colore).toLowerCase(), cl = "skyline " + classe;
     if (c !== "#e21e1c" && c !== "#ffffff") {
       var u = "url('" + encodeURI(cfg.skyline) + "')";
       return '<span class="' + cl + ' maschera" style="' + st + ";background:" + esc(c) + ";-webkit-mask-image:" + u + ";mask-image:" + u + '"></span>';
@@ -277,17 +361,22 @@
     };
   }
 
+  // tutto ciò che cambia l'aspetto delle schede: spostando un altro elemento non serve ridisegnarle
+  var firmaGriglia = "";
+  function firmaDi(p) { var v = Object.assign({}, layoutDi(p)), a = areaGriglia(); delete v.widget; return JSON.stringify([p, a.w, a.h, v]); }
   function layoutDi(p) { return (infoPagine[p] && infoPagine[p].layout) || layoutGenerale; }
   function mostraPagina(p) {
     var g = document.getElementById("griglia");
     applicaLayout(layoutDi(p)); // ogni pagina può avere il suo
     stage.classList.remove("cambio");
-    testata((infoPagine[p] && infoPagine[p].titolo) || "");
+    var titolo = (infoPagine[p] && infoPagine[p].titolo) || "";
+    if (widget) libero(titolo); else testata(titolo);
     var items = listaPagine[p] || [];
     var area = areaGriglia();
+    firmaGriglia = firmaDi(p);
     stage.style.setProperty("--tm", area.timer);
     if (!items.length) { g.innerHTML = '<div class="msg">Nessun annuncio disponibile</div>'; aggiornaConta(); return; }
-    var gr = C.griglia(items.length, cfg.maxColonne);
+    var gr = C.griglia(items.length, widget && area.w < 620 ? 1 : cfg.maxColonne);
     g.style.gridTemplateColumns = "repeat(" + gr.colonne + ",1fr)";
     g.style.gridTemplateRows = "repeat(" + gr.righe + ",1fr)";
     var cw = (area.w - (gr.colonne - 1) * cfg.spaziatura) / gr.colonne;
@@ -316,7 +405,8 @@
     var n = listaPagine.length, el = document.getElementById("conta");
     if (el) el.innerHTML = n > 1 ? "<b>" + (pagina + 1) + "</b>/" + n : "";
     var t = document.getElementById("timer");
-    t.style.display = cfg.mostraTimer && n > 1 ? "" : "none";
+    var tolto = widget && !widget.some(function (w) { return w.tipo === "timer" && !w.nascosto; });
+    t.style.display = (widget || cfg.mostraTimer) && !tolto && (n > 1 || cfg.editor) ? "" : "none";
     if (n > 1) t.querySelector(".pallini").innerHTML = listaPagine.map(function (_, k) { return "<i" + (k === pagina ? ' class="on"' : "") + "></i>"; }).join("");
   }
 
@@ -324,6 +414,7 @@
   /* timer visibile: barra che si riempie + secondi mancanti */
   function avviaTimer() {
     clearInterval(tTimer);
+    if (cfg.editor) { document.querySelector("#timer .sec").textContent = secondi(); document.querySelector("#timer .barra i").style.width = "40%"; return; }
     if (listaPagine.length < 2) return;
     inizioPagina = Date.now();
     var t = document.getElementById("timer"), barra = t.querySelector(".barra i"), sec = t.querySelector(".sec");
@@ -364,7 +455,7 @@
   function avviaRotazione() {
     clearTimeout(tPagina);
     var g = document.getElementById("griglia"); g.classList.remove("uscita");
-    if (listaPagine.length < 2) return;
+    if (listaPagine.length < 2 || cfg.editor) return;
     tPagina = setTimeout(function () {
       g.classList.add("uscita");
       if (JSON.stringify(layoutDi((pagina + 1) % listaPagine.length) || null) !== firmaLayout) stage.classList.add("cambio"); // cambia anche la cornice: sfuma con le schede
@@ -429,7 +520,16 @@
   addEventListener("message", function (ev) {
     var d = ev.data;
     if (ev.source !== window.parent || !d || (!d.pcConfig && !d.pcDati && !d.pcLayout)) return; // solo dalla pagina che incorpora lo smart object
-    if (d.pcLayout) { layoutGenerale = d.pcLayout; applicaLayout(layoutGenerale); if (tutti.length) mostraPagina(pagina); stage.classList.add("ferma"); return; } // solo colori e posizioni: resta sulla stessa pagina
+    if (d.pcLayout) { // solo colori e posizioni: resta sulla stessa pagina
+      layoutGenerale = d.pcLayout;
+      if (d.pcPagina != null) pagina = Math.max(0, Math.min(listaPagine.length - 1, d.pcPagina | 0));
+      applicaLayout(layoutDi(pagina));
+      if (widget && firmaGriglia === firmaDi(pagina)) { libero((infoPagine[pagina] && infoPagine[pagina].titolo) || ""); aggiornaConta(); }
+      else mostraPagina(pagina);
+      stage.classList.add("ferma");
+      if (d.pcMisura) ev.source.postMessage({ pcMisura: d.pcMisura, widget: widget || misuraWidget() }, ev.origin);
+      return;
+    }
     if (d.pcConfig) { cfg = base; applica(d.pcConfig); firmaLayout = ""; }
     if (d.pcDati) window.PC_DATI = d.pcDati;
     pagina = 0;

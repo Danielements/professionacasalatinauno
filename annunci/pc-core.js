@@ -514,7 +514,7 @@
   };
   var LAYOUT_CLASSICO = {
     coloreSfondo: "#f3efe8", coloreHeader: "#e21e1c", coloreFooter: "#fffcf7", coloreSkyline: "#e21e1c",
-    coloreTitolo: "#ffffff", grandezzaTitolo: 44, posizioneTitolo: "sinistra", larghezzaSkyline: 100,
+    coloreTitolo: "#ffffff", grandezzaTitolo: 44, posizioneTitolo: "centro", larghezzaSkyline: 100,
     coloreScheda: "#fffcf7", coloreTesto: "#2b2b2d", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
     opacitaSkyline: 0.14, altezzaHeader: 85, altezzaFooter: 280, margine: 30, spaziatura: 22, raggio: 16,
     posizioneFascia: "basso", postoSkyline: "dietro", posizioneSkyline: "sinistra", latoPrezzo: "sinistra", ordineFascia: "logo,testo,qr",
@@ -525,6 +525,51 @@
     { id: "fascia-rossa", nome: "Fascia rossa", valori: { coloreFooter: "#e21e1c", coloreSkyline: "#ffffff", opacitaSkyline: 1, postoSkyline: "sotto", stileLogo: "bianco" } },
     { id: "tutto-rosso", nome: "Tutto rosso", valori: { coloreSfondo: "#e21e1c", coloreFooter: "#e21e1c", coloreSkyline: "#ffffff", opacitaSkyline: 1, postoSkyline: "sotto", stileLogo: "bianco" } }
   ];
+  // sagoma della skyline: altezza (in % del disegno) in 60 strisce da sinistra a destra. Se cambia skyline.svg va rifatta
+  var PROFILO_SKYLINE = [42,43,45,46,49,49,49,49,49,49,49,46,45,44,43,44,59,62,65,71,64,61,58,71,77,71,43,48,49,44,42,47,49,45,89,89,99,99,62,74,62,35,35,50,50,48,43,46,49,50,48,47,46,46,45,41,27,24,23,20];
+  var RAPPORTO_SKYLINE = 1200 / 3710;
+
+  /* ================================================================ *
+   *  ELEMENTI A POSIZIONE LIBERA (layout.widget)
+   *  [{id, tipo, x, y, w, h, nascosto, ...proprietà}] in pixel dello schermo 1080x1920.
+   *  L'ordine è quello di sovrapposizione: l'ultimo sta davanti. Senza "widget" vale la disposizione dei temi pronti.
+   *  Proprietà: [regola, valore di partenza]
+   * ================================================================ */
+  var ALLINEA = ["left", "center", "right"];
+  var WIDGET = {
+    annunci: { nome: "Annunci", unico: true, minW: 420, minH: 420, prop: {} },
+    titolo: { nome: "Titolo della pagina", unico: true, prop: { colore: ["colore", "#ffffff"], grandezza: [[12, 200], 44], allinea: [ALLINEA, "center"] } },
+    testo: { nome: "Testo", prop: { testo: ["testo", "Testo"], colore: ["colore", "#2b2b2d"], grandezza: [[12, 200], 40], allinea: [ALLINEA, "center"], grassetto: ["si", true], freccia: ["si", false], coloreFreccia: ["colore", "#e21e1c"] } },
+    logo: { nome: "Logo", prop: { stile: [["originale", "bianco", "riquadro"], "originale"], src: ["file", ""] } },
+    qr: { nome: "QR code", unico: true, minW: 120, minH: 120, prop: { colore: ["colore", "#e21e1c"], src: ["file", ""] } },
+    immagine: { nome: "Immagine", prop: { src: ["file", ""], adatta: [["intera", "riempi"], "intera"], raggio: [[0, 300], 0] } },
+    skyline: { nome: "Skyline", prop: { colore: ["colore", "#e21e1c"], opacita: [[0, 1], 1] } },
+    timer: { nome: "Conto alla rovescia", unico: true, prop: { colore: ["colore", "#6f7073"], coloreSegno: ["colore", "#e21e1c"], stile: [["completo", "numero", "barra"], "completo"] } },
+    riquadro: { nome: "Riquadro colorato", prop: { colore: ["colore", "#e21e1c"], opacita: [[0, 1], 1], raggio: [[0, 300], 0] } }
+  };
+  function widgetValidi(lista) {
+    if (!Array.isArray(lista) || lista.length > 60) return null;
+    var out = [], ids = {}, unici = {};
+    lista.forEach(function (w) {
+      var t = w && WIDGET.hasOwnProperty(w.tipo) ? WIDGET[w.tipo] : null;
+      if (!t || !/^[a-z0-9-]{1,24}$/.test(w.id) || ids[w.id] || (t.unico && unici[w.tipo])) return;
+      if (![w.x, w.y, w.w, w.h].every(function (n) { return typeof n === "number" && isFinite(n); })) return;
+      var lim = function (n, a, b) { return Math.round(Math.max(a, Math.min(b, n))); };
+      var o = { id: w.id, tipo: w.tipo, x: lim(w.x, -2160, 1080), y: lim(w.y, -1920, 1920), w: lim(w.w, t.minW || 8, 3240), h: lim(w.h, t.minH || 4, 3840) };
+      if (w.tipo === "qr") o.w = o.h = Math.min(o.w, o.h);
+      if (w.nascosto === true && w.tipo !== "annunci") o.nascosto = true;
+      Object.keys(t.prop).forEach(function (k) {
+        var r = t.prop[k][0], v = w[k], ok = r === "colore" ? /^#[0-9a-f]{6}$/i.test(v) : r === "testo" ? typeof v === "string" : r === "si" ? typeof v === "boolean" :
+          r === "file" ? /^[0-9a-f]{16}\.(png|jpg|webp)$/.test(v) : typeof r[0] === "number" ? typeof v === "number" && v >= r[0] && v <= r[1] : r.indexOf(v) >= 0;
+        o[k] = !ok ? t.prop[k][1] : r === "testo" ? v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").slice(0, 300) : r === "colore" ? v.toLowerCase() : v;
+      });
+      ids[o.id] = unici[o.tipo] = 1; out.push(o);
+    });
+    return unici.annunci ? out : null; // senza la griglia degli annunci lo schermo non serve
+  }
+  /** file delle immagini caricate usate da un layout */
+  function immaginiLayout(valori) { return ((valori && valori.widget) || []).map(function (w) { return w.src; }).filter(Boolean); }
+
   /** tiene solo le impostazioni conosciute e con un valore ammesso */
   function layoutValido(v) {
     var out = {};
@@ -536,6 +581,8 @@
       else if (typeof r[0] === "number") { if (typeof x === "number" && x >= r[0] && x <= r[1]) out[k] = x; }
       else if (r.indexOf(x) >= 0) out[k] = x;
     });
+    var w = v && widgetValidi(v.widget);
+    if (w) out.widget = w;
     return out;
   }
   /* sync/layout.json: {attivo: id, layout: [{id, nome, valori}]}. "attivo" vale per tutto lo schermo; ogni pagina può averne un altro */
@@ -545,7 +592,9 @@
     if (j && Array.isArray(j.layout)) {
       j.layout.forEach(function (l) {
         if (!l || !/^[a-z0-9-]{1,40}$/.test(l.id) || visti[l.id]) return;
-        visti[l.id] = 1; conf.layout.push({ id: l.id, nome: String(l.nome || "Layout").replace(/\s+/g, " ").trim().slice(0, 40), valori: layoutValido(l.valori) });
+        var valori = layoutValido(l.valori);
+        if (!valori.widget && valori.posizioneTitolo === "sinistra") valori.posizioneTitolo = "centro"; // v9: era il valore di partenza, ora i titoli sono centrati
+        visti[l.id] = 1; conf.layout.push({ id: l.id, nome: String(l.nome || "Layout").replace(/\s+/g, " ").trim().slice(0, 40), valori: valori });
       });
       if (visti[j.attivo] === 1) conf.attivo = j.attivo;
     } else if (j && j.valori) { // file scritto dalle versioni 4-8: un solo layout senza nome
@@ -590,6 +639,6 @@
     ORDINE_PREDEFINITO: ORDINE_PREDEFINITO,
     ETICHETTE_STATO: ETICHETTE_STATO, statoDa: statoDa,
     dataScadenza: dataScadenza, scaduto: scaduto, programmato: programmato,
-    CAMPI_LAYOUT: CAMPI_LAYOUT, LAYOUT_CLASSICO: LAYOUT_CLASSICO, TEMI: TEMI, layoutValido: layoutValido, confLayout: confLayout, valoriLayout: valoriLayout, contrasto: contrasto, mescola: mescola, vuoleBianco: vuoleBianco, componiPagine: componiPagine
+    CAMPI_LAYOUT: CAMPI_LAYOUT, LAYOUT_CLASSICO: LAYOUT_CLASSICO, TEMI: TEMI, layoutValido: layoutValido, confLayout: confLayout, WIDGET: WIDGET, widgetValidi: widgetValidi, immaginiLayout: immaginiLayout, PROFILO_SKYLINE: PROFILO_SKYLINE, RAPPORTO_SKYLINE: RAPPORTO_SKYLINE, valoriLayout: valoriLayout, contrasto: contrasto, mescola: mescola, vuoleBianco: vuoleBianco, componiPagine: componiPagine
   };
 });

@@ -175,6 +175,23 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 .ferma, .ferma #header, .ferma #footer { transition: none !important; }
 #header > *, #footer > *, #timer { transition: opacity .8s ease-in-out; }
 .cambio #header > *, .cambio #footer > *, .cambio #timer { opacity: 0 !important; }
+/* ---------- elementi a posizione libera (editor del gestionale): posizione e misure le scrive app.js ---------- */
+.libero > #header, .libero > #footer { display: none !important; }
+.w { position: absolute; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.w > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.w-skyline > .skyline { display: block; object-fit: fill; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.w-titolo, .w-testo { line-height: 1.2; } .w-titolo > span, .w-testo > span { width: 100%; white-space: pre-wrap; overflow-wrap: break-word; }
+.w-titolo { letter-spacing: -.5px; }
+.w-riquadrato { background: #fff; padding: 10px 16px; border-radius: 12px; }
+.w-qr { background: #fff; border: 3px solid var(--bordo); border-radius: 12px; padding: calc(var(--lato) * .05px); } .w-qr svg { width: 100%; height: 100%; display: block; }
+.w .freccia { display: inline-block; vertical-align: middle; width: 1.2em; height: 1.2em; margin-left: 8px; } .w .freccia svg { width: 100%; height: 100%; }
+.libero #timer { font-size: calc(var(--ht) * .406px); gap: calc(var(--ht) * .28px); }
+.libero #timer .sec { min-width: 1.54em; height: 1.54em; margin: 0 .23em; } .libero #timer .barra { height: calc(var(--ht) * .125px); border-radius: 99px; } .libero #timer .pallini i { width: calc(var(--ht) * .19px); height: calc(var(--ht) * .19px); }
+.libero #timer.t-numero { justify-content: center; } .t-numero .barra, .t-numero .pallini, .t-barra .testo, .t-barra .pallini { display: none !important; }
+.libero .t-numero .testo { font-size: 0; } .libero #timer.t-numero .sec { font-size: calc(var(--ht) * .5px); min-width: calc(var(--ht) * 1px); height: calc(var(--ht) * 1px); margin: 0; }
+.libero #timer.t-barra .barra { height: 100%; }
+.cambio .w { opacity: 0 !important; transition: opacity .8s ease-in-out; }
+
 /* ---------- posizioni alternative (dal gestionale) ---------- */
 .fascia-alto #footer { bottom: auto; top: calc(var(--hh) * 1px); border-top: 0; border-bottom: 8px solid var(--primario); }
 .fascia-alto #griglia { top: calc((var(--hh) + var(--fh) + var(--m)) * 1px); bottom: calc((var(--tm) + var(--m)) * 1px); }
