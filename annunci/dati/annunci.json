@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T12:00:01.929Z",
+  "generato": "2026-12-23T12:20:02.136Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -44,19 +44,20 @@
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Via Gelasio Caetani, 10",
-      "titolo": "",
-      "descrizione": "Trilocale al secondo piano senza ascensore: ingresso, soggiorno, cucina, due balconi, due camere, un bagno, ripostiglio e parcheggio condominiale. Tripla esposizione.",
+      "titolo": "Appartamento in vendita a Latina",
+      "descrizione": "La casa comprende ingresso, soggiorno, cucina e ripostiglio. Ha tripla esposizione e dispone di parcheggio condominiale. Non è presente l'ascensore.",
       "campi": {
-        "STANZE": "3",
         "TIPOLOGIA": "Appartamento",
-        "CAMERE": "2",
-        "BAGNI": "1",
-        "PIANO": "2",
         "ASCENSORE": "NO",
-        "BALCONE": "2",
         "STATO": "Disponibile",
         "PREZZO": "189000",
-        "CLASSE_ENERGETICA": "G"
+        "PIANO": "2",
+        "STANZE": "3",
+        "CAMERE": "2",
+        "BAGNI": "1",
+        "BALCONE": "2",
+        "CLASSE_ENERGETICA": "G",
+        "LAYOUT": "STATICO"
       },
       "foto": [
         "dati/foto/vendita-da-vendere-latina-via-gelasio-caetani-10/1.jpg",
