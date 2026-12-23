@@ -1,7 +1,44 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T15:20:39.169Z",
+  "generato": "2026-12-23T16:00:40.084Z",
   "annunci": [
+    {
+      "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
+      "contratto": "VENDITA",
+      "stato": "DISPONIBILE",
+      "indirizzo": "Borgo San Michele - Strada Migliara 43",
+      "titolo": "Appartamento in vendita a Borgo San Michele",
+      "descrizione": "A Borgo San Michele, in strada Migliara 43, appartamento di 100 mq al piano rialzato, in un fabbricato di recente costruzione. Si compone di quattro locali: soggiorno con camino, cucina, tre camere da letto e due bagni, entrambi finestrati.\nCompletano la proprietà due balconi, un giardino di circa 100 mq e un posto auto al piano sottostrada. Classe energetica E.",
+      "campi": {
+        "MQ": "100",
+        "TIPOLOGIA": "Appartamento",
+        "STANZE": "4",
+        "CAMERE": "3",
+        "BAGNI": "2",
+        "POSTI_AUTO": "1",
+        "PIANO": "R",
+        "BALCONE": "2",
+        "GIARDINO": "SI",
+        "CLASSE_ENERGETICA": "E",
+        "STATO": "Disponibile",
+        "PREZZO": "219000",
+        "CANTINA": "NO",
+        "PISCINA": "NO",
+        "LAYOUT": "STATICO"
+      },
+      "foto": [
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/1.jpg",
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/2.jpg",
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/3.jpg",
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/4.jpg",
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/5.jpg",
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/6.jpg",
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/7.jpg",
+        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/8.jpg"
+      ],
+      "origine": "VENDITA/DA VENDERE/Borgo San Michele - strada Migliara 43",
+      "fileTesto": "Descrizione Latina - Strada Migliara 43, 83.txt"
+    },
     {
       "id": "vendita-da-vendere-latina-via-gelasio-caetani-10",
       "contratto": "VENDITA",
@@ -93,63 +130,47 @@
       ],
       "origine": "VENDITA/DA VENDERE/Latina -Via dei Cappuccini, 60",
       "fileTesto": "Descrizione Latina - Via dei Cappuccini, 60.txt"
-    },
-    {
-      "id": "vendita-in-trattativa-borgo-san-michele-strada-migliara-43",
-      "contratto": "VENDITA",
-      "stato": "IN TRATTATIVA",
-      "indirizzo": "Borgo San Michele - Strada Migliara 43",
-      "titolo": "Appartamento in vendita a Borgo San Michele",
-      "descrizione": "A Borgo San Michele, in strada Migliara 43, appartamento di 100 mq al piano rialzato, in un fabbricato di recente costruzione. Si compone di quattro locali: soggiorno con camino, cucina, tre camere da letto e due bagni, entrambi finestrati.\nCompletano la proprietà due balconi, un giardino di circa 100 mq e un posto auto al piano sottostrada. Classe energetica E.",
-      "campi": {
-        "MQ": "100",
-        "TIPOLOGIA": "Appartamento",
-        "STANZE": "4",
-        "CAMERE": "3",
-        "BAGNI": "2",
-        "POSTI_AUTO": "1",
-        "PIANO": "R",
-        "BALCONE": "2",
-        "GIARDINO": "SI",
-        "CLASSE_ENERGETICA": "E",
-        "STATO": "In trattativa",
-        "PREZZO": "219000",
-        "CANTINA": "NO",
-        "PISCINA": "NO",
-        "LAYOUT": "STATICO"
-      },
-      "foto": [
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/1.jpg",
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/2.jpg",
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/3.jpg",
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/4.jpg",
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/5.jpg",
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/6.jpg",
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/7.jpg",
-        "dati/foto/vendita-in-trattativa-borgo-san-michele-strada-migliara-43/8.jpg"
-      ],
-      "origine": "VENDITA/IN TRATTATIVA/Borgo San Michele - strada Migliara 43",
-      "fileTesto": "Descrizione Latina - Strada Migliara 43, 83.txt"
     }
   ],
   "pagine": [
     {
       "secondi": 10,
       "annunci": [
-        "vendita-in-trattativa-borgo-san-michele-strada-migliara-43"
+        "vendita-da-vendere-borgo-san-michele-strada-migliara-43"
       ],
+      "titolo": "VENDITA",
       "layout": {
+        "coloreSfondo": "#f3efe8",
+        "coloreHeader": "#e21e1c",
         "coloreFooter": "#e21e1c",
         "coloreSkyline": "#ffffff",
+        "coloreTitolo": "#ffffff",
+        "coloreScheda": "#fffcf7",
+        "coloreTesto": "#2b2b2d",
+        "colorePrimario": "#e21e1c",
+        "coloreSecondario": "#6f7073",
         "opacitaSkyline": 1,
+        "larghezzaSkyline": 100,
+        "grandezzaTitolo": 44,
+        "altezzaHeader": 85,
+        "altezzaFooter": 280,
+        "margine": 30,
+        "spaziatura": 22,
+        "raggio": 16,
+        "posizioneFascia": "basso",
         "postoSkyline": "sotto",
-        "stileLogo": "bianco"
+        "posizioneSkyline": "sinistra",
+        "latoPrezzo": "sinistra",
+        "posizioneTitolo": "centro",
+        "ordineFascia": "logo,testo,qr",
+        "stileLogo": "bianco",
+        "testoFooter": "Inquadra il QR code e scopri tutti gli annunci"
       }
     },
     {
       "secondi": 30,
       "annunci": [
-        "vendita-in-trattativa-borgo-san-michele-strada-migliara-43",
+        "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
         "vendita-da-vendere-latina-via-gelasio-caetani-10",
         "vendita-da-vendere-latina-via-virgilio-31",
         "vendita-da-vendere-latina-via-dei-cappuccini-60"
