@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T11:55:02.152Z",
+  "generato": "2026-12-23T12:00:01.929Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -133,7 +133,13 @@
   ],
   "pagine": [
     {
-      "secondi": 15,
+      "secondi": 30,
+      "annunci": [
+        "vendita-da-vendere-borgo-san-michele-strada-migliara-43"
+      ]
+    },
+    {
+      "secondi": 30,
       "annunci": [
         "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
         "vendita-da-vendere-latina-via-gelasio-caetani-10",
