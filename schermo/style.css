@@ -18,6 +18,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 }
 #header h1 { font-size: calc(var(--hh) * .32px); font-weight: 800; letter-spacing: -.5px; line-height: 1.05; }
 #header p { font-size: calc(var(--hh) * .14px); opacity: .9; margin-top: 8px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
+.titolo-pagina { flex: 1; min-width: 0; font-size: calc(var(--gt) * 1px); font-weight: 800; letter-spacing: -.5px; line-height: 1.2; text-align: var(--at); white-space: nowrap; overflow: hidden; }
 .h-conta { display: none; position: relative; z-index: 1; font-size: calc(var(--hh) * .2px); font-weight: 600; opacity: .9; }
 .h-conta b { font-size: 1.5em; font-weight: 800; }
 
@@ -143,17 +144,19 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 /* ---------- footer bianco: logo, invito, QR ---------- */
 #footer {
   position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--fh) * 1px);
-  background: var(--footer); border-top: 8px solid var(--primario);
+  background: var(--footer); border-top: 8px solid var(--primario); overflow: hidden;
   display: flex; align-items: center; gap: 30px; padding: 0 calc(var(--m) * 1px + 10px);
 }
-#footer .skyline { position: absolute; z-index: 0; left: 0; bottom: 0; height: 100%; width: auto; pointer-events: none; }
-#footer .skyline.maschera { aspect-ratio: 3710 / 1200; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-#footer .blocco { flex: none; align-self: stretch; width: min(calc(var(--fh) * 1.9px), 54%); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-#footer .blocco .logo { flex: 1; width: 82%; max-height: none; }
-#footer .blocco .logo.riquadro { flex: none; margin: auto; padding: 8px 14px; }
-#footer .blocco .skyline { position: static; display: block; flex: none; width: 100%; height: auto; transform: none; }
-#footer.libera .qr { max-width: 226px; max-height: 226px; }
-#footer.libera .cta { font-size: min(calc(var(--fh) * .095px), 27px); }
+#footer .skyline { position: absolute; z-index: 0; left: 0; bottom: 0; height: auto; aspect-ratio: 3710 / 1200; pointer-events: none; }
+#footer .skyline.maschera { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+/* skyline sotto: l'altezza della fascia la calcola app.js, --k ingrandisce o riduce il contenuto */
+#footer.libera { align-items: flex-start; justify-content: space-between; padding-top: 22px; }
+#footer.libera .col { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--k) * 14px); min-width: 0; }
+#footer.libera .logo { flex: none; width: calc(var(--k) * 440px); max-height: none; }
+#footer.libera .logo img { aspect-ratio: 1200 / 145; max-height: none; }
+#footer.libera .logo.riquadro { padding: 10px 16px; }
+#footer.libera .cta { flex: 0 1 auto; font-size: calc(var(--k) * 26px); }
+#footer.libera .qr { width: calc(var(--k) * 200px); height: calc(var(--k) * 200px); }
 #footer .skyline.destra { left: auto; right: 0; }
 #footer .skyline.centro { left: 50%; transform: translateX(-50%); }
 #footer > :not(.skyline) { position: relative; z-index: 1; }
@@ -167,6 +170,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 #footer .qr svg, #footer .qr img { width: 100%; height: 100%; display: block; }
 
 .ferma .scheda { animation: none; }
+/* passaggio fra pagine con layout diversi */
+#stage, #header, #footer { transition: background-color .8s ease-in-out; }
+.ferma, .ferma #header, .ferma #footer { transition: none !important; }
+#header > *, #footer > *, #timer { transition: opacity .8s ease-in-out; }
+.cambio #header > *, .cambio #footer > *, .cambio #timer { opacity: 0 !important; }
 /* ---------- posizioni alternative (dal gestionale) ---------- */
 .fascia-alto #footer { bottom: auto; top: calc(var(--hh) * 1px); border-top: 0; border-bottom: 8px solid var(--primario); }
 .fascia-alto #griglia { top: calc((var(--hh) + var(--fh) + var(--m)) * 1px); bottom: calc((var(--tm) + var(--m)) * 1px); }

@@ -493,11 +493,11 @@
     var usati = {}, pagine = conf.pagine.map(function (p) {
       var posti = Math.max(1, Math.min(8, parseInt(p.posti, 10) || 8)), ids = [];
       (p.annunci || []).forEach(function (o) { var a = trova(o); if (a && ids.length < posti && ids.indexOf(a.id) < 0) { ids.push(a.id); usati[a.id] = 1; } });
-      return { secondi: Math.max(5, Math.min(600, parseInt(p.secondi, 10) || 15)), posti: posti, riempi: !!p.riempi, annunci: ids, scelti: ids.length };
+      return { secondi: Math.max(5, Math.min(600, parseInt(p.secondi, 10) || 15)), posti: posti, riempi: !!p.riempi, annunci: ids, scelti: ids.length, titolo: String(p.titolo || "").replace(/\s+/g, " ").trim().slice(0, 60), layout: String(p.layout || "") };
     });
     var liberi = annunci.filter(function (a) { return !usati[a.id]; });
     pagine.forEach(function (p) { while (p.riempi && p.annunci.length < p.posti && liberi.length) p.annunci.push(liberi.shift().id); });
-    return pagine.map(function (p) { return { secondi: p.secondi, annunci: p.annunci, scelti: p.scelti }; });
+    return pagine.map(function (p) { return { secondi: p.secondi, annunci: p.annunci, scelti: p.scelti, titolo: p.titolo, layout: p.layout }; });
   }
 
   /* ================================================================ *
@@ -506,14 +506,15 @@
    * ================================================================ */
   var CAMPI_LAYOUT = {
     coloreSfondo: "colore", coloreHeader: "colore", coloreFooter: "colore", coloreSkyline: "colore",
-    coloreScheda: "colore", coloreTesto: "colore", colorePrimario: "colore", coloreSecondario: "colore",
-    opacitaSkyline: [0, 1], altezzaHeader: [0, 200], altezzaFooter: [180, 420], margine: [0, 60], spaziatura: [6, 50], raggio: [0, 40],
-    posizioneFascia: ["basso", "alto"], postoSkyline: ["dietro", "sotto"], posizioneSkyline: ["sinistra", "centro", "destra"], latoPrezzo: ["sinistra", "destra"],
+    coloreTitolo: "colore", coloreScheda: "colore", coloreTesto: "colore", colorePrimario: "colore", coloreSecondario: "colore",
+    opacitaSkyline: [0, 1], larghezzaSkyline: [30, 100], grandezzaTitolo: [24, 90], altezzaHeader: [0, 200], altezzaFooter: [180, 420], margine: [0, 60], spaziatura: [6, 50], raggio: [0, 40],
+    posizioneFascia: ["basso", "alto"], postoSkyline: ["dietro", "sotto"], posizioneSkyline: ["sinistra", "centro", "destra"], latoPrezzo: ["sinistra", "destra"], posizioneTitolo: ["sinistra", "centro", "destra"],
     ordineFascia: ["logo,testo,qr", "logo,qr,testo", "testo,logo,qr", "testo,qr,logo", "qr,logo,testo", "qr,testo,logo"],
     stileLogo: ["originale", "bianco", "riquadro"], testoFooter: "testo"
   };
   var LAYOUT_CLASSICO = {
     coloreSfondo: "#f3efe8", coloreHeader: "#e21e1c", coloreFooter: "#fffcf7", coloreSkyline: "#e21e1c",
+    coloreTitolo: "#ffffff", grandezzaTitolo: 44, posizioneTitolo: "sinistra", larghezzaSkyline: 100,
     coloreScheda: "#fffcf7", coloreTesto: "#2b2b2d", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
     opacitaSkyline: 0.14, altezzaHeader: 85, altezzaFooter: 280, margine: 30, spaziatura: 22, raggio: 16,
     posizioneFascia: "basso", postoSkyline: "dietro", posizioneSkyline: "sinistra", latoPrezzo: "sinistra", ordineFascia: "logo,testo,qr",
@@ -536,6 +537,29 @@
       else if (r.indexOf(x) >= 0) out[k] = x;
     });
     return out;
+  }
+  /* sync/layout.json: {attivo: id, layout: [{id, nome, valori}]}. "attivo" vale per tutto lo schermo; ogni pagina può averne un altro */
+  function confLayout(j) {
+    var conf = { attivo: "classico", layout: [] }, visti = {};
+    TEMI.forEach(function (t) { visti[t.id] = 1; });
+    if (j && Array.isArray(j.layout)) {
+      j.layout.forEach(function (l) {
+        if (!l || !/^[a-z0-9-]{1,40}$/.test(l.id) || visti[l.id]) return;
+        visti[l.id] = 1; conf.layout.push({ id: l.id, nome: String(l.nome || "Layout").replace(/\s+/g, " ").trim().slice(0, 40), valori: layoutValido(l.valori) });
+      });
+      if (visti[j.attivo] === 1) conf.attivo = j.attivo;
+    } else if (j && j.valori) { // file scritto dalle versioni 4-8: un solo layout senza nome
+      var v = layoutValido(j.valori);
+      var t = TEMI.filter(function (x) { return Object.keys(v).every(function (k) { return v[k] === (k in x.valori ? x.valori[k] : LAYOUT_CLASSICO[k]); }); })[0];
+      if (t) conf.attivo = t.id;
+      else { conf.layout.push({ id: "mio", nome: "Il mio layout", valori: v }); conf.attivo = "mio"; }
+    }
+    return conf;
+  }
+  /** valori di un layout (solo le differenze dal classico); null se non esiste */
+  function valoriLayout(conf, id) {
+    var l = TEMI.concat(conf.layout).filter(function (x) { return x.id === id; })[0];
+    return l ? l.valori : null;
   }
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
   function luminanza(h) { var c = rgb(h).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
@@ -566,6 +590,6 @@
     ORDINE_PREDEFINITO: ORDINE_PREDEFINITO,
     ETICHETTE_STATO: ETICHETTE_STATO, statoDa: statoDa,
     dataScadenza: dataScadenza, scaduto: scaduto, programmato: programmato,
-    CAMPI_LAYOUT: CAMPI_LAYOUT, LAYOUT_CLASSICO: LAYOUT_CLASSICO, TEMI: TEMI, layoutValido: layoutValido, contrasto: contrasto, mescola: mescola, vuoleBianco: vuoleBianco, componiPagine: componiPagine
+    CAMPI_LAYOUT: CAMPI_LAYOUT, LAYOUT_CLASSICO: LAYOUT_CLASSICO, TEMI: TEMI, layoutValido: layoutValido, confLayout: confLayout, valoriLayout: valoriLayout, contrasto: contrasto, mescola: mescola, vuoleBianco: vuoleBianco, componiPagine: componiPagine
   };
 });
