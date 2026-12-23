@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T16:15:01.529Z",
+  "generato": "2026-12-23T16:25:01.226Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -8,22 +8,22 @@
       "stato": "DISPONIBILE",
       "indirizzo": "Borgo San Michele - Strada Migliara 43",
       "titolo": "Appartamento in vendita a Borgo San Michele",
-      "descrizione": "A Borgo San Michele, in strada Migliara 43, appartamento di 100 mq al piano rialzato, in un fabbricato di recente costruzione. Comprende quattro locali: soggiorno con camino, cucina, tre camere e due bagni finestrati. Completano la proprietà due balconi, un giardino di circa 100 mq e un posto auto al piano sottostrada. Classe energetica E.",
+      "descrizione": "In un fabbricato di recente costruzione, soggiorno con camino, cucina e bagni finestrati. Giardino di circa 100 mq.",
       "campi": {
         "MQ": "100",
         "TIPOLOGIA": "Appartamento",
+        "GIARDINO": "SI",
+        "STATO": "Disponibile",
+        "PREZZO": "219000",
+        "PIANO": "R",
         "STANZE": "4",
         "CAMERE": "3",
         "BAGNI": "2",
-        "POSTI_AUTO": "1",
-        "PIANO": "R",
         "BALCONE": "2",
-        "GIARDINO": "SI",
-        "CLASSE_ENERGETICA": "E",
-        "STATO": "Disponibile",
-        "PREZZO": "219000",
         "CANTINA": "NO",
+        "POSTI_AUTO": "1",
         "PISCINA": "NO",
+        "CLASSE_ENERGETICA": "E",
         "LAYOUT": "STATICO"
       },
       "foto": [
@@ -57,6 +57,9 @@
         "CLASSE_ENERGETICA": "G",
         "STATO": "Disponibile",
         "PREZZO": "189000",
+        "TERRAZZO": "0",
+        "POSTI_AUTO": "0",
+        "BOX": "0",
         "LAYOUT": "DINAMICO"
       },
       "foto": [
@@ -77,16 +80,16 @@
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Via Virgilio, 31",
-      "titolo": "Tipologia: appartamento",
-      "descrizione": "ZONA: SEMICENTRALE\nCLASSE ENERGETICA G\nEURO 109.000,00\nTRE CAMERE + CANTINA\nDOVE SIAMO\nIn zona semicentrale, a poca distanza dal Tribunale della città.\nA CHI CI RIVOLGIAMO\nLa soluzione proposta è ideale per un nucleo familiare di max 4 persone che hanno necessità di rimanere vicino al centro della città sfruttando i prezzi più competitivi di una zona storicamente più \"popolare\".\nCARATTERISTICHE\nL'appartamento, di circa 85 mq, si trova al quarto piano di una palazzina servita da ascensore. Attualmente è così suddiviso: salotto, cucina abitabile, tre camere da letto di cui una matrimoniale e due bagni. La pianta permette una gestione funzionale degli spazi e ogni eventuale modifica senza interventi strutturali complessi.\nLa proprietà è completata da una comoda cantina al piano seminterrato.\nSERVIZI IN ZONA\nLa zona offre i principali servizi, scuole, università ed esercizi commerciali, tutti raggiungibili comodamente a piedi.\nTEMPI DI CONSEGNA\nL'immobile proposto è libero da subito, pronto per essere abitato o messo a reddito.\nDISPONIBILITA' PER APPUNTAMENTI\nPer ulteriori informazioni o per prenotare una visita, contattate la nostra agenzia.\nTasso fisso\nRata Mutuo\n341.61€\nAl mese\nSpread: -\nEuribor/Euris: -\nTasso: 3.10%\nTaeg: 3.21%\nLTV: 80%\nFinanziamento: 79,999.00€\nDa integrare: 20,001.00€",
+      "titolo": "Appartamento in zona semicentrale a Latina",
+      "descrizione": "In zona semicentrale, vicino al Tribunale e ai servizi. Salotto e cucina abitabile; libero da subito.",
       "campi": {
+        "TIPOLOGIA": "Appartamento",
         "PREZZO": "109000",
         "MQ": "85",
-        "TIPOLOGIA": "Appartamento",
-        "CAMERE": "3",
-        "BAGNI": "2",
         "PIANO": "4",
         "ASCENSORE": "SI",
+        "CAMERE": "3",
+        "BAGNI": "2",
         "CANTINA": "SI",
         "CLASSE_ENERGETICA": "G"
       },
@@ -184,5 +187,5 @@
       }
     }
   ],
-  "programmi": "a17249f15b65"
+  "programmi": "40e3810ea37a"
 }

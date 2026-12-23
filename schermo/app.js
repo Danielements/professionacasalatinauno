@@ -517,6 +517,24 @@
   if (cfg.aggiornaMinuti > 0) setInterval(caricaDati, cfg.aggiornaMinuti * 60000);
 
   // Anteprima dal builder: postMessage({pcConfig, pcDati})
+  /** quanto si legge davvero della descrizione di un annuncio, in ogni pagina in cui compare (lo chiede il gestionale) */
+  function misuraTesto(id) {
+    var out = [];
+    listaPagine.forEach(function (l, p) {
+      var i = l.map(function (a) { return a.id; }).indexOf(id); if (i < 0) return;
+      mostraPagina(p);
+      var s = document.querySelectorAll("#griglia .scheda")[i], d = s.querySelector(".descr"), r = { annunci: l.length, letti: 0, tutto: false, w: s.offsetWidth, h: s.offsetHeight };
+      if (d) {
+        var t = d.firstChild, n = t.length, fondo = d.getBoundingClientRect().bottom + 2, g = document.createRange(), a = 0, b = n;
+        while (a < b) { var m = Math.ceil((a + b) / 2); g.setStart(t, m - 1); g.setEnd(t, m); if (g.getBoundingClientRect().bottom <= fondo) a = m; else b = m - 1; }
+        var tagliato = t.data.charAt(n - 1) === "…" && l[i].descrizione.trim().slice(-1) !== "…";
+        r.letti = Math.min(a, tagliato ? n - 1 : n); r.tutto = a >= n && !tagliato;
+      }
+      out.push(r);
+    });
+    return out;
+  }
+
   addEventListener("message", function (ev) {
     var d = ev.data;
     if (ev.source !== window.parent || !d || (!d.pcConfig && !d.pcDati && !d.pcLayout)) return; // solo dalla pagina che incorpora lo smart object
@@ -534,5 +552,9 @@
     if (d.pcDati) window.PC_DATI = d.pcDati;
     pagina = 0;
     usaDati(window.PC_DATI);
+    if (d.pcTesto) (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+      ev.source.postMessage({ pcTesto: d.pcTesto, giro: d.giro, pagine: misuraTesto(d.pcTesto) }, ev.origin);
+      clearInterval(tTimer); clearTimeout(tPagina); clearInterval(tPagina); // qui serve solo la misura
+    });
   });
 })();

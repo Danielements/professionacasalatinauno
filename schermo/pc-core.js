@@ -275,6 +275,37 @@
     return t;
   }
 
+  /* Limiti di lunghezza scritti a parole nelle regole del titolare: "massimo 150 caratteri", "titolo: non oltre 40 battute".
+     Senza altre indicazioni il limite riguarda la descrizione. 0 = nessun limite. */
+  function limitiRegole(testo) {
+    var out = { titolo: 0, descrizione: 0 }, NUM = "(\\d{1,2}[.\\s]\\d{3}|\\d{2,5})", UNITA = "(?:caratteri|carattere|battute|car\\.)";
+    String(testo || "").toLowerCase().split(/[\n;,]|[.!?](?=\s|$)/).forEach(function (f) {
+      var re = new RegExp(NUM + "\\s*" + UNITA + "|" + UNITA + "[^\\d]{0,25}" + NUM, "g"), m;
+      while ((m = re.exec(f))) {
+        var prima = f.slice(0, m.index), dopo = f.slice(re.lastIndex), n = parseInt((m[1] || m[2]).replace(/\D/g, ""), 10);
+        if (/(almeno|minimo|più di|oltre|prim[ie])\s*(i\s*)?$/.test(prima) && !/non\s+(più di|oltre)\s*(i\s*)?$/.test(prima)) continue;
+        if (/^\s*(per|a|in)\s+(ogni\s+)?(paragraf|fras|rig)/.test(dopo)) continue;
+        var chi = prima.match(/titol|descrizion|test[oi]|annunc/g), q = chi ? chi[chi.length - 1] : (dopo.match(/titol|descrizion|test[oi]|annunc/) || [""])[0], k = q === "titol" ? "titolo" : "descrizione";
+        if (n < (k === "titolo" ? 15 : 40)) continue;
+        out[k] = out[k] ? Math.min(out[k], n) : n;
+      }
+    });
+    return out;
+  }
+  /** testo entro "max" caratteri tenendo solo frasi intere; se nemmeno la prima ci sta, si ferma a una virgola o a una parola */
+  function entroLimite(testo, max) {
+    var t = String(testo || "").trim(), re = /[.!?…]+["»”)]*(?=\s+["«“(]?[A-ZÀ-Ý0-9]|\s*$)/g, m, fine = 0;
+    if (!max || t.length <= max) return t;
+    while ((m = re.exec(t)) && re.lastIndex <= max) {
+      if (/(^|[\s(])(\S{1,2}|dott|geom|arch|ing|avv|sig|prof|loc|zona)$/i.test(t.slice(0, m.index)) && !/\d$/.test(t.slice(0, m.index))) continue; // "S. Marco", "dott. Rossi"
+      fine = re.lastIndex;
+    }
+    if (fine) return t.slice(0, fine).trim();
+    t = t.slice(0, max); // tolta l'ultima parola: può essere a metà
+    var v = t.search(/[,;:–][^,;:–]*$/), p = v > max * 0.5 ? v : t.slice(0, max - 1).search(/\s\S*$/);
+    return (p > 0 ? t.slice(0, p) : t.slice(0, max - 1)).replace(/(\s+(e|ed|o|di|a|da|in|con|su|per|tra|fra|il|lo|la|i|gli|le|un|una|uno|del|della|dei|al|alla|nel|nella))+$/i, "").replace(/[\s,;:–-]+$/, "") + ".";
+  }
+
   function estraiCampi(testo) {
     var t = String(testo || "").replace(/\r\n?/g, "\n").replace(/\u2028|\u2029/g, "\n");
     var tag = {}, m;
@@ -625,7 +656,7 @@
     raggruppaImmobili: raggruppaImmobili,
     indirizzoDaCartella: indirizzoDaCartella,
     decodificaTesto: decodificaTesto,
-    estratto: estratto,
+    estratto: estratto, limitiRegole: limitiRegole, entroLimite: entroLimite,
     docxXmlInTesto: docxXmlInTesto,
     rtfInTesto: rtfInTesto,
     zipEstrai: zipEstrai,
