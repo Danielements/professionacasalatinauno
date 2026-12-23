@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T14:34:01.741Z",
+  "generato": "2026-12-23T14:38:04.968Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -139,94 +139,11 @@
         "vendita-da-vendere-borgo-san-michele-strada-migliara-43"
       ],
       "layout": {
-        "coloreSfondo": "#f3efe8",
-        "coloreHeader": "#e21e1c",
-        "coloreFooter": "#fffcf7",
-        "coloreSkyline": "#e21e1c",
-        "coloreTitolo": "#ffffff",
-        "coloreScheda": "#fffcf7",
-        "coloreTesto": "#2b2b2d",
-        "colorePrimario": "#e21e1c",
-        "coloreSecondario": "#6f7073",
-        "opacitaSkyline": 0.14,
-        "larghezzaSkyline": 100,
-        "grandezzaTitolo": 44,
-        "altezzaHeader": 85,
-        "altezzaFooter": 280,
-        "margine": 30,
-        "spaziatura": 22,
-        "raggio": 16,
-        "posizioneFascia": "basso",
-        "postoSkyline": "dietro",
-        "posizioneSkyline": "sinistra",
-        "latoPrezzo": "sinistra",
-        "posizioneTitolo": "centro",
-        "ordineFascia": "logo,testo,qr",
-        "stileLogo": "originale",
-        "testoFooter": "Inquadra il QR code e scopri tutti gli annunci",
-        "widget": [
-          {
-            "id": "annunci",
-            "tipo": "annunci",
-            "x": 30,
-            "y": 115,
-            "w": 1020,
-            "h": 1431
-          },
-          {
-            "id": "striscia",
-            "tipo": "riquadro",
-            "x": 0,
-            "y": 0,
-            "w": 1080,
-            "h": 85,
-            "colore": "#e21e1c",
-            "opacita": 1,
-            "raggio": 0
-          },
-          {
-            "id": "titolo",
-            "tipo": "titolo",
-            "x": 40,
-            "y": 0,
-            "w": 1000,
-            "h": 85,
-            "colore": "#ffffff",
-            "grandezza": 44,
-            "allinea": "center"
-          },
-          {
-            "id": "timer",
-            "tipo": "timer",
-            "x": 40,
-            "y": 1578,
-            "w": 522,
-            "h": 64,
-            "colore": "#6f7073",
-            "coloreSegno": "#e21e1c",
-            "stile": "completo"
-          },
-          {
-            "id": "skyline-94q68",
-            "tipo": "skyline",
-            "x": -20,
-            "y": 1558,
-            "w": 1120,
-            "h": 362,
-            "colore": "#e21e1c",
-            "opacita": 1
-          },
-          {
-            "id": "qr",
-            "tipo": "qr",
-            "x": 885,
-            "y": 1598,
-            "w": 120,
-            "h": 120,
-            "colore": "#e21e1c",
-            "src": ""
-          }
-        ]
+        "coloreFooter": "#e21e1c",
+        "coloreSkyline": "#ffffff",
+        "opacitaSkyline": 1,
+        "postoSkyline": "sotto",
+        "stileLogo": "bianco"
       }
     },
     {
