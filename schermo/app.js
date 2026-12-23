@@ -10,7 +10,8 @@
     maxPerPagina: 8, maxColonne: 2, bilanciaPagine: true,
     margine: 30, spaziatura: 22,
     altezzaHeader: 85, altezzaTimer: 64, altezzaFooter: 280,
-    proporzioneFoto: 0.45,  // altezza minima della foto; il resto lo decide il testo
+    proporzioneFoto: 0.45,  // altezza minima della foto; il resto lo decide il testo più lungo della pagina, uguale per tutte le schede
+    altezzaTesto: 0,        // altezza fissa della parte scritta (la usa l'anteprima del gestionale); 0 = automatica
     font: "'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif",
     coloreSfondo: "#f3efe8", colorePrimario: "#e21e1c", coloreSecondario: "#6f7073",
     coloreScheda: "#fffcf7", coloreTesto: "#2b2b2d", coloreHeaderTesto: "#ffffff",
@@ -266,7 +267,8 @@
   function urlFoto(u) { return /^(https?:|data:|blob:|\/)/.test(u) ? u : cfg.baseFoto + u; }
 
   /* ---------------- schede ---------------- */
-  function scheda(a, i, w, h, larga) {
+  /** hFoto: altezza della foto decisa per tutta la pagina; senza, la scheda serve solo a misurare quanto testo c'è */
+  function scheda(a, i, w, h, larga, hFoto) {
     var orizz = w / h > 1.9;
     var u = orizz ? Math.min(h / 250, (w * 0.48) / 300) : Math.min(h / 300, w / 480);
     u = Math.max(0.75, Math.min(u, 2.2));
@@ -283,7 +285,7 @@
     var tipologia = a.campi.TIPOLOGIA || "Immobile";
     var compatta = h < 520;
     // descrizione: taglio netto a cfg.maxDescrizione caratteri
-    var fermo = statico(a) && !orizz && foto.length > 0;
+    var fermo = hFoto > 0 && statico(a) && !orizz && foto.length > 0;
     var descr = cfg.mostraDescrizione && a.descrizione && (orizz || h >= 440) ? C.estratto(a.descrizione, cfg.maxDescrizione) : "";
     // dimensiona il testo (u) perché indirizzo, tipologia, descrizione e icone stiano tutti nella scheda
     function serve(u, conDescr) {
@@ -299,8 +301,8 @@
       return Math.max(1, Math.ceil(tot / largo));
     }
     var spazio = orizz ? h : h * (1 - cfg.proporzioneFoto);
-    var mos = fermo ? mosaico(foto, w, h - serve(Math.max(0.95, u - 0.1), !!descr), u) : null;
-    if (mos) spazio = h - mos.h;
+    var mos = fermo ? mosaico(foto, w, hFoto, u) : null;
+    if (mos) spazio = h - hFoto;
     // il testo non scende sotto 0.95: se manca spazio si accorcia la descrizione (righe), non le scritte
     while (u > 0.95 && serve(u, !!descr) > spazio) u -= 0.05;
     var largoD = (orizz ? w * 0.48 : w) - 36 * u;
@@ -346,14 +348,15 @@
       for (var rr = righe; rr > 0; rr--) { var c = Math.ceil(resti / rr); conti.push(c); resti -= c; }
       var colonne = conti.reduce(function (m, c) { return m % c ? m * c / mcd(m, c) : m; }, 1), span = [];
       conti.forEach(function (c) { for (var q = 0; q < c; q++) span.push(colonne / c); });
-      L = { tipo: "sotto", span: span, h: mh + righe * (th + g), stile: "grid-template-columns:repeat(" + colonne + ",1fr);grid-template-rows:" + mh + "px repeat(" + righe + "," + th + "px)" };
+      L = { tipo: "sotto", span: span, h: mh + righe * (th + g), stile: "grid-template-columns:repeat(" + colonne + ",1fr);grid-template-rows:minmax(0,1fr) repeat(" + righe + "," + th + "px)" };
     }
     else { // a destra: foto 1 a sinistra in 16:9, miniature in colonna (2 colonne se sono tante)
-      var col = n > 4 ? 2 : 1, q = col === 2 ? 0.66 : 0.75, mw;
+      var col = n > 4 || (maxH - g * (n - 1)) / n < 50 ? 2 : 1, q = col === 2 ? 0.66 : 0.75, mw;
       do { mw = Math.round((w - g) * q); q -= 0.03; } while (mw * 9 / 16 > maxH && q > 0.55);
       L = { tipo: "dx", span: mini.map(function (_, j) { return col === 2 && n % 2 && j === n - 1 ? 2 : 1; }), h: Math.round(mw * 9 / 16), stile: "grid-template-columns:" + mw + "px" + (col === 2 ? " 1fr" : "") + " 1fr;grid-template-rows:repeat(" + Math.ceil(n / col) + ",1fr)" };
     }
-    if (L.tipo === "sola") L.stile = "grid-template-columns:1fr;grid-template-rows:" + L.h + "px";
+    if (L.tipo === "sola") L.stile = "grid-template-columns:1fr;grid-template-rows:1fr";
+    L.h = maxH; // il mosaico occupa lo stesso spazio della foto nelle altre schede: quello che avanza va alla foto grande
     return {
       h: L.h,
       apri: '<div class="mosaico ' + L.tipo + '" style="height:' + L.h + "px;gap:" + g + "px;" + L.stile + '"><div class="foto principale" style="' + bg(foto[0]) + '">',
@@ -381,14 +384,58 @@
     g.style.gridTemplateRows = "repeat(" + gr.righe + ",1fr)";
     var cw = (area.w - (gr.colonne - 1) * cfg.spaziatura) / gr.colonne;
     var ch = (area.h - (gr.righe - 1) * cfg.spaziatura) / gr.righe;
-    g.innerHTML = items.map(function (a, i) {
-      var larga = gr.ultimaLarga && i === items.length - 1;
-      return scheda(a, i, larga ? area.w : cw, ch, larga);
-    }).join("");
+    var disegna = function (a, i, hFoto) { var larga = gr.ultimaLarga && i === items.length - 1; return scheda(a, i, larga ? area.w : cw, ch, larga, hFoto); };
+    g.innerHTML = items.map(function (a, i) { return disegna(a, i, 0); }).join("");
     stringiIcone(g);
+    pareggiaFoto(g, items, ch, disegna);
     aggiornaConta();
     avviaTimer();
     avviaSlider();
+  }
+
+  /** la parte scritta prende in tutte le schede l'altezza di quella più lunga, così le foto occupano tutte lo stesso spazio.
+      Se una sola scheda è molto più lunga delle altre si riducono un po' le sue scritte, non le foto di tutta la pagina */
+  function pareggiaFoto(g, items, ch, disegna) {
+    var s = g.querySelectorAll(".scheda"), alto = 0, ridotto = 0, alte = [], k;
+    var leggiU = function (x) { return parseFloat(x.style.getPropertyValue("--u")); };
+    var scrivi = function (x, u) { // cambia la grandezza delle scritte e ricalcola le righe delle icone
+      x.style.setProperty("--u", u.toFixed(3));
+      Array.prototype.forEach.call(x.querySelectorAll(".icone"), function (r) { r.style.removeProperty("--ki"); });
+      stringiIcone(x);
+    };
+    var adatta = function (x, c, u, troppo) { // prima scritte un po' più piccole, poi meno righe di descrizione: mai una riga a metà
+      var d = c.querySelector(".descr"), min = d ? Math.max(0.72, u * 0.88) : 0.72;
+      while (u > min && troppo()) scrivi(x, u -= 0.03);
+      var righe = d ? parseInt(d.style.webkitLineClamp, 10) : 0;
+      while (righe > 1 && troppo()) d.style.webkitLineClamp = --righe;
+    };
+    for (k = 0; k < s.length; k++) if (!s[k].classList.contains("orizz")) {
+      var u0 = leggiU(s[k]);
+      alte.push(s[k].querySelector(".corpo").offsetHeight);
+      scrivi(s[k], u0 * 0.88); ridotto = Math.max(ridotto, s[k].querySelector(".corpo").offsetHeight); scrivi(s[k], u0);
+    }
+    alte.sort(function (a, b) { return a - b; });
+    alto = alte.length ? Math.max(alte[Math.floor(alte.length / 2)], ridotto) : 0;
+    // schede in orizzontale: la foto è già sempre il 52% della larghezza, qui si sistemano solo i testi
+    alto = cfg.altezzaTesto || Math.min(Math.ceil(alto), Math.floor(ch * (1 - cfg.proporzioneFoto)));
+    for (k = 0; k < s.length; k++) {
+      if (s[k].classList.contains("orizz")) {
+        var co = s[k].querySelector(".corpo"), de = co.querySelector(".descr");
+        co.style.justifyContent = "flex-start"; if (de) de.style.flex = "none";
+        adatta(s[k], co, leggiU(s[k]), function () { return co.scrollHeight > co.clientHeight; });
+        co.style.justifyContent = ""; if (de) de.style.flex = "";
+        continue;
+      }
+      if (statico(items[k]) && s[k].querySelector(".slide")) { // mosaico: ridisegnato nello spazio deciso
+        var t = document.createElement("div"); t.innerHTML = disegna(items[k], k, ch - alto);
+        g.replaceChild(t.firstChild, s[k]); stringiIcone(g.children[k]);
+      }
+      var c = g.children[k].querySelector(".corpo"), u = leggiU(g.children[k]);
+      // indirizzo lungo, descrizione o tante icone: si riducono le scritte, non la foto
+      c.style.flex = "none"; // altezza naturale
+      adatta(g.children[k], c, u, function () { return c.offsetHeight > alto; });
+      c.style.flex = "0 0 " + alto + "px";
+    }
   }
 
   /* icone su una sola riga: se non ci stanno, rimpicciolisce testo e icone finché entrano */
@@ -523,7 +570,7 @@
     listaPagine.forEach(function (l, p) {
       var i = l.map(function (a) { return a.id; }).indexOf(id); if (i < 0) return;
       mostraPagina(p);
-      var s = document.querySelectorAll("#griglia .scheda")[i], d = s.querySelector(".descr"), r = { annunci: l.length, letti: 0, tutto: false, w: s.offsetWidth, h: s.offsetHeight };
+      var s = document.querySelectorAll("#griglia .scheda")[i], d = s.querySelector(".descr"), r = { annunci: l.length, letti: 0, tutto: false, w: s.offsetWidth, h: s.offsetHeight, testo: s.classList.contains("orizz") ? 0 : s.querySelector(".corpo").offsetHeight };
       if (d) {
         var t = d.firstChild, n = t.length, fondo = d.getBoundingClientRect().bottom + 2, g = document.createRange(), a = 0, b = n;
         while (a < b) { var m = Math.ceil((a + b) / 2); g.setStart(t, m - 1); g.setEnd(t, m); if (g.getBoundingClientRect().bottom <= fondo) a = m; else b = m - 1; }
