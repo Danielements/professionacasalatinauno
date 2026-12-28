@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T11:25:01.408Z",
+  "generato": "2026-12-28T11:35:02.123Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -143,18 +143,22 @@
       "contratto": "VENDITA",
       "stato": "VENDUTO",
       "indirizzo": "Latina - Via Lavinio, 10",
-      "titolo": "",
-      "descrizione": "",
+      "titolo": "Quadrilocale con giardino e posto auto",
+      "descrizione": "Appartamento in recente costruzione con soggiorno con camino, angolo cottura, tre camere da letto, doppi servizi, due balconi e giardino esclusivo.",
       "campi": {
         "TIPOLOGIA": "Appartamento",
+        "STANZE": "4",
+        "CAMERE": "3",
+        "BAGNI": "2",
+        "POSTI_AUTO": "1",
+        "BALCONE": "2",
+        "GIARDINO": "SI",
         "PREZZO": "250000",
         "MQ": "130",
         "PIANO": "1",
         "ASCENSORE": "SI",
-        "STANZE": "4",
-        "BAGNI": "2",
-        "BALCONE": "2",
         "CANTINA": "SI",
+        "ARREDATO": "SI",
         "CLASSE_ENERGETICA": "E",
         "ZONA": "Semicentro"
       },
