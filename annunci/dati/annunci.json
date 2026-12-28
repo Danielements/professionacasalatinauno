@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T16:30:01.398Z",
+  "generato": "2026-12-28T16:50:08.272Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -175,6 +175,40 @@
       "fileTesto": "annuncio.txt"
     },
     {
+      "id": "vendita-in-trattativa-latina-via-lungomare-2527",
+      "contratto": "VENDITA",
+      "stato": "IN TRATTATIVA",
+      "indirizzo": "Latina - Via Lungomare, 2527",
+      "titolo": "Trilocale sul lungomare prima fila",
+      "descrizione": "Sul lungomare, in prima fila, trilocale con soggiorno, cucina a vista, terrazzo di 45 mq, due camere, bagno e cantina. Ottimo investimento.",
+      "campi": {
+        "MQ": "0",
+        "STANZE": "3",
+        "TIPOLOGIA": "Appartamento",
+        "CAMERE": "2",
+        "BAGNI": "1",
+        "CANTINA": "SI",
+        "TERRAZZO": "SI",
+        "PREZZO": "198000",
+        "PIANO": "R",
+        "ASCENSORE": "NO",
+        "CLASSE_ENERGETICA": "F",
+        "ZONA": "Lido"
+      },
+      "foto": [
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/1.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/2.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/3.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/4.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/5.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/6.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/7.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-lungomare-2527/8.jpg"
+      ],
+      "origine": "VENDITA/IN TRATTATIVA/Latina - Via Lungomare, 2527",
+      "fileTesto": "annuncio.txt"
+    },
+    {
       "id": "vendita-venduto-latina-via-lavinio-10",
       "contratto": "VENDITA",
       "stato": "VENDUTO",
@@ -252,8 +286,8 @@
       "annunci": [
         "vendita-da-vendere-latina-strada-migliara-43",
         "vendita-in-trattativa-latina-via-ischia-1",
-        "vendita-venduto-latina-via-lavinio-10",
-        "vendita-venduto-latina-via-oslavia-42"
+        "vendita-in-trattativa-latina-via-lungomare-2527",
+        "vendita-venduto-latina-via-lavinio-10"
       ],
       "titolo": "VENDITA",
       "layout": {
