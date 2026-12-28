@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T16:05:01.655Z",
+  "generato": "2026-12-28T16:10:22.329Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -64,6 +64,7 @@
         "POSTI_AUTO": "0",
         "BOX": "0",
         "CLASSE_ENERGETICA": "G",
+        "ZONA": "Semicentro",
         "LAYOUT": "DINAMICO"
       },
       "foto": [
