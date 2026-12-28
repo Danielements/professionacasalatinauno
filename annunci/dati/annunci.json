@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T11:20:40.022Z",
+  "generato": "2026-12-28T11:25:01.408Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -16,13 +16,16 @@
         "STATO": "Disponibile",
         "PREZZO": "219000",
         "PIANO": "R",
+        "ASCENSORE": "SI",
         "STANZE": "4",
         "CAMERE": "3",
         "BAGNI": "2",
-        "BALCONE": "2",
+        "TERRAZZO": "1",
+        "BALCONE": "1",
         "CANTINA": "NO",
         "POSTI_AUTO": "1",
         "PISCINA": "NO",
+        "ARREDATO": "NO",
         "CLASSE_ENERGETICA": "E",
         "ZONA": "Borgo San Michele",
         "LAYOUT": "STATICO"
