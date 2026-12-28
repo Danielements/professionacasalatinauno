@@ -1,12 +1,12 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T11:05:07.705Z",
+  "generato": "2026-12-28T11:20:40.022Z",
   "annunci": [
     {
-      "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
+      "id": "vendita-da-vendere-latina-strada-migliara-43",
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
-      "indirizzo": "Borgo San Michele - Strada Migliara 43",
+      "indirizzo": "Latina - Strada Migliara, 43",
       "titolo": "Appartamento in vendita a Borgo San Michele",
       "descrizione": "In un fabbricato di recente costruzione, soggiorno con camino, cucina e bagni finestrati. Giardino di circa 100 mq.",
       "campi": {
@@ -24,19 +24,20 @@
         "POSTI_AUTO": "1",
         "PISCINA": "NO",
         "CLASSE_ENERGETICA": "E",
+        "ZONA": "Borgo San Michele",
         "LAYOUT": "STATICO"
       },
       "foto": [
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/1.jpg",
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/2.jpg",
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/3.jpg",
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/4.jpg",
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/5.jpg",
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/6.jpg",
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/7.jpg",
-        "dati/foto/vendita-da-vendere-borgo-san-michele-strada-migliara-43/8.jpg"
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/1.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/2.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/3.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/4.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/5.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/6.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/7.jpg",
+        "dati/foto/vendita-da-vendere-latina-strada-migliara-43/8.jpg"
       ],
-      "origine": "VENDITA/DA VENDERE/Borgo San Michele - strada Migliara 43",
+      "origine": "VENDITA/DA VENDERE/Latina - Strada Migliara, 43",
       "fileTesto": "Descrizione Latina - Strada Migliara 43, 83.txt"
     },
     {
@@ -144,6 +145,14 @@
       "campi": {
         "TIPOLOGIA": "Appartamento",
         "PREZZO": "250000",
+        "MQ": "130",
+        "PIANO": "1",
+        "ASCENSORE": "SI",
+        "STANZE": "4",
+        "BAGNI": "2",
+        "BALCONE": "2",
+        "CANTINA": "SI",
+        "CLASSE_ENERGETICA": "E",
         "ZONA": "Semicentro"
       },
       "foto": [
@@ -164,7 +173,7 @@
     {
       "secondi": 10,
       "annunci": [
-        "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
+        "vendita-da-vendere-latina-strada-migliara-43",
         "vendita-venduto-latina-via-lavinio-10"
       ],
       "titolo": "VENDITA",
@@ -199,7 +208,7 @@
     {
       "secondi": 30,
       "annunci": [
-        "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
+        "vendita-da-vendere-latina-strada-migliara-43",
         "vendita-da-vendere-latina-via-gelasio-caetani-10",
         "vendita-da-vendere-latina-via-virgilio-31",
         "vendita-da-vendere-latina-via-dei-cappuccini-60"
