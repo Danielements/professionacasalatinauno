@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T15:15:01.493Z",
+  "generato": "2026-12-28T16:05:01.655Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -48,22 +48,22 @@
       "contratto": "VENDITA",
       "stato": "DISPONIBILE",
       "indirizzo": "Latina - Via Gelasio Caetani, 10",
-      "titolo": "Appartamento in vendita a Latina",
-      "descrizione": "2° piano, 3 locali, 2 camere, 1 bagno, 2 balconi, classe G. Ingresso, soggiorno, cucina, ripostiglio, tripla esposizione e parcheggio condominiale. Senza ascensore.",
+      "titolo": "Trilocale luminoso di ampia metratura",
+      "descrizione": "Trilocale di ampia metratura con soggiorno (camino), cucina a vista, due camere, bagno, ripostiglio e balcone. Tripla esposizione e parcheggio.",
       "campi": {
-        "TIPOLOGIA": "Appartamento",
         "STANZE": "3",
+        "TIPOLOGIA": "Appartamento",
         "CAMERE": "2",
-        "BAGNI": "1",
-        "PIANO": "2",
-        "ASCENSORE": "NO",
+        "BAGNI": "0",
         "BALCONE": "2",
-        "CLASSE_ENERGETICA": "G",
         "STATO": "Disponibile",
         "PREZZO": "189000",
+        "PIANO": "2",
+        "ASCENSORE": "NO",
         "TERRAZZO": "0",
         "POSTI_AUTO": "0",
         "BOX": "0",
+        "CLASSE_ENERGETICA": "G",
         "LAYOUT": "DINAMICO"
       },
       "foto": [
