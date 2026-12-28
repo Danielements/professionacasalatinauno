@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-23T16:25:01.226Z",
+  "generato": "2026-12-28T11:05:07.705Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
@@ -133,13 +133,39 @@
       ],
       "origine": "VENDITA/DA VENDERE/Latina -Via dei Cappuccini, 60",
       "fileTesto": "Descrizione Latina - Via dei Cappuccini, 60.txt"
+    },
+    {
+      "id": "vendita-venduto-latina-via-lavinio-10",
+      "contratto": "VENDITA",
+      "stato": "VENDUTO",
+      "indirizzo": "Latina - Via Lavinio, 10",
+      "titolo": "",
+      "descrizione": "",
+      "campi": {
+        "TIPOLOGIA": "Appartamento",
+        "PREZZO": "250000",
+        "ZONA": "Semicentro"
+      },
+      "foto": [
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/1.jpg",
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/2.jpg",
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/3.jpg",
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/4.jpg",
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/5.jpg",
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/6.jpg",
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/7.jpg",
+        "dati/foto/vendita-venduto-latina-via-lavinio-10/8.jpg"
+      ],
+      "origine": "VENDITA/VENDUTO/Latina - Via Lavinio, 10",
+      "fileTesto": "annuncio.txt"
     }
   ],
   "pagine": [
     {
       "secondi": 10,
       "annunci": [
-        "vendita-da-vendere-borgo-san-michele-strada-migliara-43"
+        "vendita-da-vendere-borgo-san-michele-strada-migliara-43",
+        "vendita-venduto-latina-via-lavinio-10"
       ],
       "titolo": "VENDITA",
       "layout": {
