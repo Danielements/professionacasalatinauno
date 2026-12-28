@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T16:25:07.970Z",
+  "generato": "2026-12-28T16:30:01.398Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -144,18 +144,22 @@
       "contratto": "VENDITA",
       "stato": "IN TRATTATIVA",
       "indirizzo": "Latina - Via Ischia, 1",
-      "titolo": "",
-      "descrizione": "",
+      "titolo": "Attico trilocale fronte mare",
+      "descrizione": "Attico vista mare, prima fila, con soggiorno, terrazzo di 40 mq, angolo cottura, due camere, un bagno finestrato.",
       "campi": {
+        "MQ": "0",
         "TIPOLOGIA": "Attico",
+        "STANZE": "3",
+        "CAMERE": "2",
+        "BAGNI": "0",
+        "TERRAZZO": "1",
         "PREZZO": "215000",
         "PIANO": "4",
         "ASCENSORE": "NO",
-        "STANZE": "3",
-        "BAGNI": "0",
-        "TERRAZZO": "1",
+        "ARREDATO": "NO",
         "CLASSE_ENERGETICA": "F",
-        "ZONA": "Lido"
+        "ZONA": "Lido",
+        "LAYOUT": "DINAMICO"
       },
       "foto": [
         "dati/foto/vendita-in-trattativa-latina-via-ischia-1/1.jpg",
