@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T11:55:08.487Z",
+  "generato": "2026-12-28T15:15:01.493Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -10,7 +10,7 @@
       "titolo": "Appartamento in vendita a Borgo San Michele",
       "descrizione": "In un fabbricato di recente costruzione, soggiorno con camino, cucina e bagni finestrati. Giardino di circa 100 mq.",
       "campi": {
-        "MQ": "100",
+        "MQ": "0",
         "TIPOLOGIA": "Appartamento",
         "GIARDINO": "SI",
         "STATO": "Disponibile",
@@ -19,9 +19,9 @@
         "ASCENSORE": "SI",
         "STANZE": "4",
         "CAMERE": "3",
-        "BAGNI": "2",
-        "TERRAZZO": "1",
-        "BALCONE": "1",
+        "BAGNI": "0",
+        "TERRAZZO": "0",
+        "BALCONE": "2",
         "CANTINA": "NO",
         "POSTI_AUTO": "1",
         "PISCINA": "NO",
@@ -179,12 +179,22 @@
       "contratto": "VENDITA",
       "stato": "VENDUTO",
       "indirizzo": "Latina - Via Oslavia, 42",
-      "titolo": "",
-      "descrizione": "",
+      "titolo": "Trilocale con balcone abitabile e box auto",
+      "descrizione": "Trilocale con soggiorno, cucina a vista, balcone abitabile, due camere da letto, doppi servizi e box auto. Zona servita e di collegamento.",
       "campi": {
+        "STANZE": "3",
         "TIPOLOGIA": "Appartamento",
-        "PREZZO": "218000",
-        "ZONA": "Semicentro"
+        "CAMERE": "2",
+        "BAGNI": "2",
+        "BOX": "1",
+        "BALCONE": "SI",
+        "PREZZO": "228000",
+        "PIANO": "1",
+        "ASCENSORE": "SI",
+        "TERRAZZO": "0",
+        "CLASSE_ENERGETICA": "D",
+        "ZONA": "Semicentro",
+        "LAYOUT": "DINAMICO"
       },
       "foto": [
         "dati/foto/vendita-venduto-latina-via-oslavia-42/1.jpg",
