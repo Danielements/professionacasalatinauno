@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T11:50:02.046Z",
+  "generato": "2026-12-28T11:55:08.487Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -173,6 +173,31 @@
       ],
       "origine": "VENDITA/VENDUTO/Latina - Via Lavinio, 10",
       "fileTesto": "annuncio.txt"
+    },
+    {
+      "id": "vendita-venduto-latina-via-oslavia-42",
+      "contratto": "VENDITA",
+      "stato": "VENDUTO",
+      "indirizzo": "Latina - Via Oslavia, 42",
+      "titolo": "",
+      "descrizione": "",
+      "campi": {
+        "TIPOLOGIA": "Appartamento",
+        "PREZZO": "218000",
+        "ZONA": "Semicentro"
+      },
+      "foto": [
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/1.jpg",
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/2.jpg",
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/3.jpg",
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/4.jpg",
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/5.jpg",
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/6.jpg",
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/7.jpg",
+        "dati/foto/vendita-venduto-latina-via-oslavia-42/8.jpg"
+      ],
+      "origine": "VENDITA/VENDUTO/Latina - Via Oslavia, 42",
+      "fileTesto": "annuncio.txt"
     }
   ],
   "pagine": [
@@ -180,7 +205,8 @@
       "secondi": 10,
       "annunci": [
         "vendita-da-vendere-latina-strada-migliara-43",
-        "vendita-venduto-latina-via-lavinio-10"
+        "vendita-venduto-latina-via-lavinio-10",
+        "vendita-venduto-latina-via-oslavia-42"
       ],
       "titolo": "VENDITA",
       "layout": {
