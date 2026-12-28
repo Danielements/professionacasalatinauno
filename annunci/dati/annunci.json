@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "generato": "2026-12-28T16:10:22.329Z",
+  "generato": "2026-12-28T16:25:07.970Z",
   "annunci": [
     {
       "id": "vendita-da-vendere-latina-strada-migliara-43",
@@ -140,6 +140,37 @@
       "fileTesto": "Descrizione Latina - Via dei Cappuccini, 60.txt"
     },
     {
+      "id": "vendita-in-trattativa-latina-via-ischia-1",
+      "contratto": "VENDITA",
+      "stato": "IN TRATTATIVA",
+      "indirizzo": "Latina - Via Ischia, 1",
+      "titolo": "",
+      "descrizione": "",
+      "campi": {
+        "TIPOLOGIA": "Attico",
+        "PREZZO": "215000",
+        "PIANO": "4",
+        "ASCENSORE": "NO",
+        "STANZE": "3",
+        "BAGNI": "0",
+        "TERRAZZO": "1",
+        "CLASSE_ENERGETICA": "F",
+        "ZONA": "Lido"
+      },
+      "foto": [
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/1.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/2.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/3.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/4.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/5.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/6.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/7.jpg",
+        "dati/foto/vendita-in-trattativa-latina-via-ischia-1/8.jpg"
+      ],
+      "origine": "VENDITA/IN TRATTATIVA/Latina - Via Ischia, 1",
+      "fileTesto": "annuncio.txt"
+    },
+    {
       "id": "vendita-venduto-latina-via-lavinio-10",
       "contratto": "VENDITA",
       "stato": "VENDUTO",
@@ -216,6 +247,7 @@
       "secondi": 10,
       "annunci": [
         "vendita-da-vendere-latina-strada-migliara-43",
+        "vendita-in-trattativa-latina-via-ischia-1",
         "vendita-venduto-latina-via-lavinio-10",
         "vendita-venduto-latina-via-oslavia-42"
       ],
